@@ -249,6 +249,15 @@
 <g class="point" data-billing="subscription" data-frontier="false" data-price="0.0029640987" data-score="81.2" data-x="1095.088" data-y="458.988" transform="translate(1095.088 458.988)"><title>DeepSeek V4.1 Flash · 阿里云百炼 Token Plan Pro (¥312) · $0.00296/MTok · 81.2 · mediumDeepSeek V4.1 Flash · Exact served-model reference only; product harness and quota-measurement effort are unverified. Not a benchmark measurement of this subscription or API channel.</title>
 <rect x="-3.5" y="-3.5" width="7" height="7" rx="1.8" fill="#C0142F" opacity=".68"/>
 </g>
+<g class="point" data-billing="subscription" data-frontier="false" data-price="0.0016099948" data-score="81.2" data-x="1193.065" data-y="458.988" transform="translate(1193.065 458.988)"><title>DeepSeek V4.1 Flash · OpenDesign Go · $0.00161/MTok · 81.2 · mediumDeepSeek V4.1 Flash · Exact served-model reference only; product harness and quota-measurement effort are unverified. Not a benchmark measurement of this subscription or API channel.</title>
+<rect x="-3.5" y="-3.5" width="7" height="7" rx="1.8" fill="#087599" opacity=".68"/>
+</g>
+<g class="point" data-billing="subscription" data-frontier="false" data-price="0.0050774308" data-score="83.5" data-x="1008.687" data-y="426.091" transform="translate(1008.687 426.091)"><title>MiMo V2.6 Flash · OpenDesign Go · $0.00508/MTok · 83.5 · mediumMiMo 2.6 Flash · Exact served-model reference only; product harness and quota-measurement effort are unverified. Not a benchmark measurement of this subscription or API channel.</title>
+<rect x="-3.5" y="-3.5" width="7" height="7" rx="1.8" fill="#087599" opacity=".68"/>
+</g>
+<g class="point" data-billing="subscription" data-frontier="false" data-price="0.012348728" data-score="74.6" data-x="866.019" data-y="553.388" transform="translate(866.019 553.388)"><title>Hy4 Preview · OpenDesign Go · $0.01235/MTok · 74.6 · mediumHunyuan H4 Preview · Exact served-model reference only; product harness and quota-measurement effort are unverified. Not a benchmark measurement of this subscription or API channel.</title>
+<rect x="-3.5" y="-3.5" width="7" height="7" rx="1.8" fill="#087599" opacity=".68"/>
+</g>
 <g class="point" data-billing="subscription" data-frontier="false" data-price="0.11575414" data-score="80.3" data-x="506.771" data-y="471.861" transform="translate(506.771 471.861)"><title>Claude Fable 5.1 · Max 5x · 9/14+ · $0.11575/MTok · 80.3 · lowClaude Fable 5.1 · Exact served-model reference only; product harness and quota-measurement effort are unverified. Not a benchmark measurement of this subscription or API channel.</title>
 <rect x="-3.5" y="-3.5" width="7" height="7" rx="1.8" fill="#CC5A2E" opacity=".68"/>
 </g>
@@ -320,22 +329,22 @@
 <path d="M0 -5.5L5.5 0 0 5.5 -5.5 0Z" fill="white" stroke="#CC5A2E" stroke-width="1.5" opacity=".68"/>
 </g>
 <g class="front-label" data-model="gpt-6.1-sol">
-<path d="M858.257,316.964Q858.257,300.691 861.407,300.691" stroke="#C4CDC3" stroke-width=".8" fill="none"/>
-<text x="855.407" y="281.691" font-size="16" fill="#343C34" text-anchor="end" font-weight="400" class="label-name">OpenDesign · GPT-6.1 Sol</text>
-<text x="855.407" y="301.691" font-size="11.5" fill="#8B9487" text-anchor="end" font-weight="400" >Plus</text>
-<text x="855.407" y="321.691" font-size="14" fill="#566150" text-anchor="end" font-weight="400" class="number">$0.01319</text>
+<path d="M843.037,340.175Q843.037,346.975 833.123,346.975" stroke="#C4CDC3" stroke-width=".8" fill="none"/>
+<text x="827.123" y="359.975" font-size="16" fill="#343C34" text-anchor="end" font-weight="400" class="label-name">OpenDesign · GPT-6.1 Sol</text>
+<text x="827.123" y="379.975" font-size="11.5" fill="#8B9487" text-anchor="end" font-weight="400" >Plus</text>
+<text x="827.123" y="399.975" font-size="14" fill="#566150" text-anchor="end" font-weight="400" class="number">$0.01319</text>
 </g>
 <g class="front-label" data-model="claude-sonnet-5.5">
-<path d="M1109.049,363.902Q1109.049,327.891 1110.461,327.891" stroke="#C4CDC3" stroke-width=".8" fill="none"/>
-<text x="1104.461" y="308.891" font-size="16" fill="#343C34" text-anchor="end" font-weight="400" class="label-name">OpenDesign · Claude Sonnet 5.5</text>
-<text x="1104.461" y="328.891" font-size="11.5" fill="#8B9487" text-anchor="end" font-weight="400" >Max 5x · 9/14+</text>
-<text x="1104.461" y="348.891" font-size="14" fill="#566150" text-anchor="end" font-weight="400" class="number">$0.00273</text>
+<path d="M1108.461,363.891Q1108.461,347.152 1108.461,347.152" stroke="#C4CDC3" stroke-width=".8" fill="none"/>
+<text x="1025.023" y="295.452" font-size="16" fill="#343C34" text-anchor="start" font-weight="400" class="label-name">OpenDesign · Claude Sonnet 5.5</text>
+<text x="1025.023" y="315.452" font-size="11.5" fill="#8B9487" text-anchor="start" font-weight="400" >Max 5x · 9/14+</text>
+<text x="1025.023" y="335.452" font-size="14" fill="#566150" text-anchor="start" font-weight="400" class="number">$0.00273</text>
 </g>
 <g class="front-label" data-model="mimo-v2.6-flash">
-<path d="M1230.982,411.093Q1230.982,305.091 1229.230,305.091" stroke="#C4CDC3" stroke-width=".8" fill="none"/>
-<text x="1223.230" y="286.091" font-size="16" fill="#343C34" text-anchor="end" font-weight="400" class="label-name">OpenDesign · MiMo V2.6 Flash</text>
-<text x="1223.230" y="306.091" font-size="11.5" fill="#8B9487" text-anchor="end" font-weight="400" >OpenCode Go</text>
-<text x="1223.230" y="326.091" font-size="14" fill="#566150" text-anchor="end" font-weight="400" class="number">$0.00127</text>
+<path d="M1231.230,418.711Q1231.230,413.791 1231.230,413.791" stroke="#C4CDC3" stroke-width=".8" fill="none"/>
+<text x="1263.230" y="362.091" font-size="16" fill="#343C34" text-anchor="middle" font-weight="400" class="label-name">OpenDesign · MiMo V2.6 Flash</text>
+<text x="1263.230" y="382.091" font-size="11.5" fill="#8B9487" text-anchor="middle" font-weight="400" >OpenCode Go</text>
+<text x="1263.230" y="402.091" font-size="14" fill="#566150" text-anchor="middle" font-weight="400" class="number">$0.00127</text>
 </g>
 <g class="front-label" data-model="deepseek-v4.1-flash">
 <path d="M1268.358,472.404Q1268.358,494.988 1257.066,494.988" stroke="#C4CDC3" stroke-width=".8" fill="none"/>
@@ -369,12 +378,14 @@
 <text x="1082.920" y="834.000" font-size="12" fill="#687168" text-anchor="start" font-weight="400" >Devin</text>
 <rect x="1143.7199999999998" y="826" width="8" height="8" fill="#0A0ABF"/>
 <text x="1160.720" y="834.000" font-size="12" fill="#687168" text-anchor="start" font-weight="400" >Factory</text>
-<path d="M1244.4399999999998 830h22" stroke="#303630" stroke-width="1.65"/>
-<text x="1274.440" y="834.000" font-size="12" fill="#687168" text-anchor="start" font-weight="400" >帕累托前沿</text>
-<path d="M62 849l5 5-5 5-5-5Z" fill="none" stroke="#8B958D" stroke-width="1.2"/>
-<text x="76.000" y="858.000" font-size="12" fill="#687168" text-anchor="start" font-weight="400" >按量 API</text>
+<rect x="1235.4399999999998" y="826" width="8" height="8" fill="#087599"/>
+<text x="1252.440" y="834.000" font-size="12" fill="#687168" text-anchor="start" font-weight="400" >OpenDesign</text>
+<path d="M66 854h22" stroke="#303630" stroke-width="1.65"/>
+<text x="96.000" y="858.000" font-size="12" fill="#687168" text-anchor="start" font-weight="400" >帕累托前沿</text>
+<path d="M187 849l5 5-5 5-5-5Z" fill="none" stroke="#8B958D" stroke-width="1.2"/>
+<text x="201.000" y="858.000" font-size="12" fill="#687168" text-anchor="start" font-weight="400" >按量 API</text>
 <text x="56.000" y="898.000" font-size="12" fill="#727B72" text-anchor="start" font-weight="400" >默认月=4周；Kimi月池=周池×5，Droid月=周×2 · 美元/credits换算：缓存97% / 输入2.5% / 输出0.5% · 直接total实测不重算</text>
-<text x="1384.000" y="898.000" font-size="12" fill="#727B72" text-anchor="end" font-weight="400" >81 个订阅位置 / 7 个 API 位置 / 4 个前沿位置</text>
+<text x="1384.000" y="898.000" font-size="12" fill="#727B72" text-anchor="end" font-weight="400" >84 个订阅位置 / 7 个 API 位置 / 4 个前沿位置</text>
 <text x="56.000" y="922.000" font-size="11" fill="#929A90" text-anchor="start" font-weight="400" >OpenDesign Harness 配置参考；产品/额度实测配置未对齐，不代表各渠道的实测成绩。</text>
 <text x="56.000" y="943.000" font-size="11" fill="#929A90" text-anchor="start" font-weight="400" >订阅与按量API共同参与前沿；连线中间不代表可购套餐。完整出处与假设见项目核对报告。</text>
 <text x="1384.000" y="943.000" font-size="11" fill="#929A90" text-anchor="end" font-weight="400" >open-design.ai/zh/llm-arena-for-design/</text>
