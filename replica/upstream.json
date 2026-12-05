@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "https://github.com/FeiZhuLulu/real-api-pricing.git",
   "ref": "refs/heads/main",
-  "commit": "aa240bbdc3be7ef1abd2df44f018fa03c3ab0240",
+  "commit": "e525d84760f85eb3008184eb251a4663321d9f0a",
   "managedFiles": [
     ".gitignore",
     "BUILD.md",
@@ -313,6 +313,7 @@
     "data/research/glm-community-round3-grok-2026-09-09.json",
     "data/research/goat-deepseek-glm-boost-round1-2026-10-31.json",
     "data/research/goat-dsv41-flash-ultrafast-round1-2026-11-07.json",
+    "data/research/goat-ergo-cache-write-round2-2026-12-05.json",
     "data/research/goat-ergo-round1-2026-12-02.json",
     "data/research/goat-glm53-boost-round1-2026-11-13.json",
     "data/research/goat-glm54-round1-2026-12-03.json",
