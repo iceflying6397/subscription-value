@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "https://github.com/FeiZhuLulu/real-api-pricing.git",
   "ref": "refs/heads/main",
-  "commit": "64d484145f187563cdf0ac34552e58aa63917538",
+  "commit": "3c98ceebb2aeb29c633407df31918798fca16b5e",
   "managedFiles": [
     ".gitignore",
     "BUILD.md",
@@ -412,6 +412,7 @@
     "data/research/opencode-go-qwen4-max-round2-2026-11-17.json",
     "data/research/opencode-go-round5-2026-09-06.json",
     "data/research/opencode-go-step5-preview-round1-2026-10-16.json",
+    "data/research/opencode-go-subq-savant-free-round1-2026-12-06.json",
     "data/research/opencode-go-teams-round1-2026-10-30.json",
     "data/research/opendesign-go-round1-2026-11-23.json",
     "data/research/pending-decisions-2026-09-05.md",
