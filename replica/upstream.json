@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "https://github.com/FeiZhuLulu/real-api-pricing.git",
   "ref": "refs/heads/main",
-  "commit": "3c98ceebb2aeb29c633407df31918798fca16b5e",
+  "commit": "9d3b85d15b58c600f619d0a5859c6a57e20d9468",
   "managedFiles": [
     ".gitignore",
     "BUILD.md",
@@ -335,6 +335,7 @@
     "data/research/goat-shared-pool-round1-2026-10-27.json",
     "data/research/goat-shared-pool-round2-2026-10-28.json",
     "data/research/goat-step5-round1-2026-12-01.json",
+    "data/research/goat-subq-savant-free-round1-2026-12-07.json",
     "data/research/google-ai-pro-neon-community-issue279-2026-12-02.json",
     "data/research/gpt61-terra-and-promos-x-2026-10-27.json",
     "data/research/kimi-adoption-round6-2026-09-08.json",
