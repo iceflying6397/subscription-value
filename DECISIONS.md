@@ -3,6 +3,16 @@
 本地 `AGENTS.md`（不入库）只放 Agent 工作流程；口径与规则见 [`CONVENTIONS.md`](CONVENTIONS.md)；本文件记录每条采用值的取舍（旧值 → 新值 → 依据 → 未采来源）。
 最权威的表述仍在 `scripts/build_adopted.py` 的 `decision_note` 和 `data/research/` 证据文件里；本文件是按时间的索引摘要。改数只能改 `build_adopted.py`，改完在这里同步记一笔。
 
+## 2026-12-08 · 采纳 Claude Pro × Sonnet 5.5 维护者本机实测（61.08 → 38.26 亿/月，low → medium）
+
+- **Claude Pro × `claude-sonnet-5.5`（直测替换 Opus 5.5 × 2.0 派生，`low → medium`）**：61.08 → **38.26 亿/月**（`$0.00523/MTok`，Anthropic 档 `$0.2095/MTok`）。维护者本机 Claude Desktop（100% Claude Code，无 Chat/Web/Mobile 用量，按 `message.id` 去重）2026-12-06 19:09 → 12-08 00:26 PT 周进度 `9% → 31%`（**+22pp**），930 次调用（929 次 Sonnet 5.5 + 1 次 Opus 5.5 占 `$0.22`，raw `206.67M`，命中 `98.37%`，写入全为 1h TTL 按 `$4/MTok` 计），段 worth **`$44.09`** → 周池 **`$200.40`** × 4 周 = 月 **`$801.61`** ÷ `$0.2095/MTok` = **38.26 亿/月**（±1pp 整数舍入区间 `36.60–40.08 亿/月`；纯 Sonnet 5.5 `38.07 亿`、5m 缓存写敏感性 `33.88 亿`、raw `37.58 亿` 均留对照）。
+- **交叉印证与对照组**：同账号 5h 会话窗（12-07 23:50–12-08 00:26，55 次纯 Sonnet 5.5，10pp → `$24.76/5h`）独立印证 Sonnet 5.5 美元池约为 Opus 5.5 的 `0.60×–0.67×`；同周前半段 Opus 5.5 对照（+9pp → 周 `$299.68`）与 `adopted.csv` 一致。`claude_max_5x` / `claude_max_20x` × `claude-sonnet-5.5` 暂维持派生不变。证据：`data/research/claude-pro-sonnet55-maintainer-2026-12-08.json`。
+
+## 2026-12-08 · OpenCode Go 下架清理 `hy3` / `hy4-preview`（PR #292；Step 5 限时提额留 research-only）
+
+- **下架清理 `opencode_go × hy3` 与 `opencode_go × hy4-preview`**：2026-12-08 OpenCode Go models API（38 → 36）、落地页（32 → 30）与文档隐私表均已移除 `hy3` 与 `hy4-preview`；从 `OPENCODE_GO_MODELS` 移除这两条已下架行（其他渠道如 Command Code GOAT / OpenDesign Go 的 `hy3` / `hy4-preview` 不受影响）。
+- **暂不采纳（限时促销）**：同日 OpenCode Go 将 `step-5` 月限额提至 `$60`（Plus `$180` / Teams `$65`），但落地页横幅与模型行均显式标明 `"Limited time"`，按临时促销规则维持常设 `$15`（`1.107 亿/月`）不动，留 `research-only` 证据待转为常设或结束后复核。证据：`opencode-go-step5-limit-round1-2026-12-08.json`。
+
 ## 2026-12-07 · 合并 Google AI Pro × Neon 社区 72pp 样本（#279/#280）并批量采纳 12/02–12/07 OpenCode Go / Command Code GOAT 官方目录更新（#281–#290）
 
 - **Google AI Pro × Gemini 4 Neon 合池至 109pp（#248 + #279/#280，medium）**：8.98 → **9.23 亿/月**（`$0.02166/MTok`，Gemini 94% 负载档 `$0.381/MTok`）。将社区提交的 72pp 实测样本（`some-du6e`，2026-12-01~12-03，周剩 `72%→0%`，881 次 Neon 占 raw 99.98%，raw `194,308,190`，命中 95.87%，worth `$64.171645` → 周 `$89.13`）与维护者 `#248` 37pp 样本（worth `$31.631193` → 周 `$85.49`，两段仅差 4.2%）按百分点合池，共 **109pp**，总 worth `$95.802838` → **`$87.89251/周`**（与 Ultra 20x 实测 `$1,751.72/周` 吻合至 **19.93×**，Ultra 5x 为 **6.10×**）。÷ `$0.381/MTok` × 4 周 = 未舍入 `9.228 亿` → `round(..., 2)` 存 **9.23 亿**（合池 ±1pp 对应 `9.14–9.31 亿`；按 #279 起点 71% 计 108pp 为 `9.31 亿`）。因 `#279` 跑至 0% 截断、无中间轮询曲线且无截图入库，置信度维持 **medium**。证据：`google-ai-pro-neon-community-issue279-2026-12-02.json`。
@@ -33,6 +43,20 @@
   - `devin_max × gemini-4-neon`（low）：16.16 → **21 亿/月**（`$0.09524/MTok`）
   - `devin_pro × gemini-4-neon`（medium）：1.55 → **2.02 亿/月**（`$0.09901/MTok`）
 - **证据**：`data/research/gemini-token-mix-round2-2026-11-27.json`、`data/research/local-samples-round6-2026-12-05.json`。
+
+## 2026-12-03 · 全量榜单刷新、下架 OpenDesign 设计榜、新增 AA-Omniscience v1.1 与 FrontierCS 2、TB 升级至 4.1
+
+- **下架 `open_design_arena`（OpenDesign 设计榜）**：从活跃榜单集合、静态/交互图与网站移除；历史快照 `scores-open-design-round1/2` 按只追加原则留在 `data/research/` 备查，`OpenDesign Go` 订阅渠道不受影响。
+- **新增 `aa_omniscience`（AA-Omniscience v1.1 世界知识与幻觉榜）**：归档于 `scores-aa-round9-2026-12-03.json`（快照 2026-12-03，83 条精确映射配置，覆盖 32 个入库模型）。采用 AA 官网 `/evaluations/omniscience` 主榜核心指标 **Net Score**（-100～100，负值表示答错多于答对），并将准确率与非幻觉率完整存于 `secondary`。
+- **新增 `frontier_cs_2`（FrontierCS 2 计算机科学前沿研发榜）**：归档于 `scores-frontier-cs2-round1-2026-12-03.json`（快照 2026-12-01，48 题，25 条模型 × harness 配置）。采用官网明确指定的主榜指标 **FCI**（FrontierCS Capabilities Index），并将通过率、90% 置信区间与单任务成本保留于 `secondary`；归入 `AGENT_BOARDS`。
+- **Terminal-Bench 官方榜升级至 4.1（`terminal_bench_4`）**：归档于 `scores-terminal-bench41-round1-2026-12-03.json`（快照 2026-12-01，66 题 × 5 trial，68 条公开配置），整榜替代 TB 4.0 快照与旧版 TB 4.0 厂商自报补充行（绝不跨版本混用）。同步将 `aa_terminal_bench_4` 图表与界面显示名统一更新为 Terminal-Bench 4.1 (AA)。
+- **AA 全家桶整榜刷新至 2026-12-03（`scores-aa-round9-2026-12-03.json`）**：`aa_intelligence_index`（v5.0.2，296 条原始记录，新增 `hy4-flash`）、`aa_terminal_bench_4`（TB 4.1，88 条配置）、`aa_coding_agent_index`（v2.1，由 41 扩充至 68 条公开配置，映射 62 条）。
+- **Code Arena 与 Agent Arena 刷新至 2026-12-02**：经 Arena 官方 Hugging Face 数据集（`lmarena-ai/leaderboard-dataset`，CC BY 4.0）归档 `scores-code-arena-round4-2026-12-03.json`（75 条映射）与 `scores-agent-arena-round4-2026-12-03.json`（54 条映射）。注意 Agent Arena 自 2026-11-18 起主指标已由旧版 `Net Improvement %` 切换为 `Agent Arena Index`（864–1433），新旧口径不可直接比较。
+- **DeepSWE v1.1 核查无变动**：2026-12-03 实抓 `deepswe.datacurve.ai` 确认与 `scores-deepswe-1.1-2026-10-13.json`（快照 2026-09-22，70 官方 + 6 自报）逐字节口径一致，继续沿用。
+
+## 2026-12-03 · 移除 Claude Pro × Fable 5.2（套餐内已下架）
+
+- **移除 `claude_pro × claude-fable-5.2`（原 7.82 亿/月 medium）**：2026-11-09 实测样本采于 Fable 5.2 发布周限时开放期（至 2026-11-16 23:59 PT），活动结束后 Claude Pro 已下架套餐内 Fable 额度（Pro 用户须另行按 API 标价付 usage credits 调用，仅 Max / Ultra / Team Premium 等高阶套餐包含在订阅额度内）；经 2026-12-03 维护者确认，从在售采用表移除。`claude_pro` 其余行（Opus 5 / Opus 5.5 / Sonnet 5.5 / Haiku 5.5）以及 `devin_max × claude-fable-5.2`、`anthropic_fable52_api` 均不受影响；2026-11-09 历史采样记录继续保留于 `data/research/local-samples-round1-2026-11-09.json`。
 
 ## 2026-12-02 · 合入 OpenDesign Go 新渠道（11 款模型，#257）与 Devin Pro × Gemini 4 Neon（1.55 亿/月，#266 按 Gemini 90% 档重算）
 
