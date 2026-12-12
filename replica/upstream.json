@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "https://github.com/FeiZhuLulu/real-api-pricing.git",
   "ref": "refs/heads/main",
-  "commit": "7733dd2e515a3dd637cdc67a159f465963d22bb4",
+  "commit": "f963d447cbe98df5fc394b27075af8091b17c6c3",
   "managedFiles": [
     ".gitignore",
     "BUILD.md",
@@ -416,6 +416,7 @@
     "data/research/opencode-go-deepseek-round7-2026-09-30.json",
     "data/research/opencode-go-deepseek-round8-2026-10-31.json",
     "data/research/opencode-go-deepseek-v41-round7-2026-10-30.json",
+    "data/research/opencode-go-dsv41-flash-fast-round1-2026-12-12.json",
     "data/research/opencode-go-gemini4-argon-round1-2026-10-15.json",
     "data/research/opencode-go-gemini4-argon-round2-2026-10-25.json",
     "data/research/opencode-go-gemini4-argon-round3-2026-11-30.json",
