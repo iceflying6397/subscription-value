@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "https://github.com/FeiZhuLulu/real-api-pricing.git",
   "ref": "refs/heads/main",
-  "commit": "f963d447cbe98df5fc394b27075af8091b17c6c3",
+  "commit": "506a31303cc1f8ab2e5d56b2c110e0392637cffe",
   "managedFiles": [
     ".gitignore",
     "BUILD.md",
@@ -352,6 +352,7 @@
     "data/research/goat-opencode-catalogs-round3-2026-09-30.json",
     "data/research/goat-opencode-catalogs-round4-2026-10-20.json",
     "data/research/goat-ornith-15-122b-round1-2026-10-21.json",
+    "data/research/goat-qwen38-27b-dsv41-flash-fast-credits-subq-free-round1-2026-12-15.json",
     "data/research/goat-qwen4-max-round1-2026-11-17.json",
     "data/research/goat-shared-pool-round1-2026-10-27.json",
     "data/research/goat-shared-pool-round2-2026-10-28.json",
