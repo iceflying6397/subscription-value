@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "https://github.com/FeiZhuLulu/real-api-pricing.git",
   "ref": "refs/heads/main",
-  "commit": "69a351b8c4306fe5fcf09c78330d2e1abfd5959a",
+  "commit": "09ba880218c357bd6469b446ea08c379f31b3904",
   "managedFiles": [
     ".gitignore",
     "BUILD.md",
@@ -347,6 +347,7 @@
     "data/research/goat-ling31-flash-round1-2026-10-15.json",
     "data/research/goat-ling31-flash-round2-2026-10-16.json",
     "data/research/goat-minimax-m31-flash-round1-2026-10-20.json",
+    "data/research/goat-mistral-5-flash-nano-round1-2026-12-18.json",
     "data/research/goat-monthly-panel-x-2026-11-07.json",
     "data/research/goat-muse-ember-1-1-free-daily-limit-round3-2026-12-11.json",
     "data/research/goat-muse-ember-1-1-subq-free-round2-2026-12-09.json",
