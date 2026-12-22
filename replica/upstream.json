@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "https://github.com/FeiZhuLulu/real-api-pricing.git",
   "ref": "refs/heads/main",
-  "commit": "9e3494d6a066892f56cc9f6ebbee958360901510",
+  "commit": "db9a3ddf3f35b2ef2cafd264676f12c33c795328",
   "managedFiles": [
     ".gitignore",
     "BUILD.md",
@@ -407,6 +407,7 @@
     "data/research/magpie-single-model-weekly-round4-2026-11-23-aligned-evidence.csv",
     "data/research/magpie-single-model-weekly-round4-2026-11-23.json",
     "data/research/magpie-single-model-weekly-round4-2026-11-23.md",
+    "data/research/magpie-single-model-weekly-round5-2026-12-22.json",
     "data/research/mamaruo-qwen-tokenplan-lite-deepseek-v41-flash-1017-2026-11-19.json",
     "data/research/mamaruo-qwen-tokenplan-lite-qwen4-max-preview-2026-11-16.json",
     "data/research/methodology-adoption-round3-2026-09-07.json",
