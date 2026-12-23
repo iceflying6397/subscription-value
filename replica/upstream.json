@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "https://github.com/FeiZhuLulu/real-api-pricing.git",
   "ref": "refs/heads/main",
-  "commit": "4e814dce2dd02ee7cea3486964a6f2e46ca013f4",
+  "commit": "7aab95d68966fe5d7a1242475a27ea2a532df434",
   "managedFiles": [
     ".gitignore",
     "BUILD.md",
@@ -396,6 +396,7 @@
     "data/research/local-samples-round6-2026-12-05.json",
     "data/research/local-samples-round7-2026-12-19.json",
     "data/research/local-samples-round8-2026-12-20.json",
+    "data/research/magpie-gpt63-astra-weekly-round1-2026-12-23.json",
     "data/research/magpie-local-tokyo-round1-2026-10-21.json",
     "data/research/magpie-local-tokyo-round1-2026-10-21.md",
     "data/research/magpie-single-model-weekly-round2-2026-11-09-aligned-evidence.csv",
