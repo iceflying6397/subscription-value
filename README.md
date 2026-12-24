@@ -113,6 +113,14 @@ The official 66-task Terminal-Bench 4.1 leaderboard hosted by Stanford, Harbor a
 
 The same 66 Terminal-Bench 4.1 tasks run by Artificial Analysis on its own harness (snapshot 2026-12-20). The two Terminal-Bench boards are not interchangeable because harness differences materially shift scores.
 
+### FrontierCode 2.0 (AA)
+
+[SVG](charts/en/pareto/pareto-aa-frontiercode-2.svg) · [PNG](charts/en/pareto/pareto-aa-frontiercode-2.png) · [中文 SVG](charts/zh/pareto/帕累托_FrontierCode2·AA榜.svg) · [中文 PNG](charts/zh/pareto/帕累托_FrontierCode2·AA榜.png)
+
+![FrontierCode 2.0 (AA)](charts/en/pareto/pareto-aa-frontiercode-2.svg)
+
+Artificial Analysis's independent implementation of Cognition's 132-task FrontierCode 2.0 benchmark on its open-source Stirrup harness (snapshot 2026-12-20), graded on pull-request mergeability under a single controlled harness.
+
 ### FrontierCS 2
 
 [SVG](charts/en/pareto/pareto-frontier-cs-2.svg) · [PNG](charts/en/pareto/pareto-frontier-cs-2.png) · [中文 SVG](charts/zh/pareto/帕累托_FrontierCS2榜.svg) · [中文 PNG](charts/zh/pareto/帕累托_FrontierCS2榜.png)
@@ -175,6 +183,7 @@ Chinese charts count tokens in 亿 (100 million): 77.37 亿 = 7.737 billion.
 | Agent Arena | <!-- stat:scored_arena_agent_mode -->268<!-- /stat --> |
 | Terminal-Bench 4.1 | <!-- stat:scored_terminal_bench_4 -->266<!-- /stat --> |
 | Terminal-Bench 4.1 (AA) | <!-- stat:scored_aa_terminal_bench_4 -->177<!-- /stat --> |
+| FrontierCode 2.0 (AA) | <!-- stat:scored_aa_frontiercode_2 -->158<!-- /stat --> |
 | FrontierCS 2 | <!-- stat:scored_frontier_cs_2 -->154<!-- /stat --> |
 | DeepSWE v1.1 | <!-- stat:scored_deepswe_1_1 -->218<!-- /stat --> |
 
@@ -182,7 +191,7 @@ The largest plan families are Command Code GOAT (<!-- stat:plans_command_code_go
 
 **Downloads:** [adopted values (CSV)](data/adopted.csv) · [computed points (CSV)](derived/points.csv) / [JSON](derived/points.json) · [data notes](data/README.md) · [dated evidence](data/research/)
 
-**Every benchmark configuration**, not just the highest per model: the [configuration archive](derived/benchmark-configurations.json) ([CSV](derived/benchmark-configurations.csv)) keeps all <!-- stat:configs_total -->604<!-- /stat --> records with their original labels, harness, effort, score intervals and task costs. The [plan-to-configuration mappings](derived/benchmark-points.json) ([CSV](derived/benchmark-points.csv)) hold <!-- stat:refs_total -->3008<!-- /stat --> explicit references. Unknown harnesses, efforts and intervals stay empty instead of being guessed. The [all-configuration interactive chart](charts/zh/pareto/帕累托交互图.html) (Chinese; download and open locally, needs network access for Plotly) lets you switch between configurations and effort levels.
+**Every benchmark configuration**, not just the highest per model: the [configuration archive](derived/benchmark-configurations.json) ([CSV](derived/benchmark-configurations.csv)) keeps all <!-- stat:configs_total -->686<!-- /stat --> records with their original labels, harness, effort, score intervals and task costs. The [plan-to-configuration mappings](derived/benchmark-points.json) ([CSV](derived/benchmark-points.csv)) hold <!-- stat:refs_total -->3392<!-- /stat --> explicit references. Unknown harnesses, efforts and intervals stay empty instead of being guessed. The [all-configuration interactive chart](charts/zh/pareto/帕累托交互图.html) (Chinese; download and open locally, needs network access for Plotly) lets you switch between configurations and effort levels.
 
 ## Known limitations
 
