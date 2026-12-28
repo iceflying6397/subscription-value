@@ -17,7 +17,7 @@ AI 编程订阅只标月费，不标每 token 多少钱。本项目把每个套�
 - 黑线是帕累托前沿：线上的每个点，都找不到另一个点比它更便宜、分数又更高。
 - 订阅单价按用满额度计算。只用掉一半，实际单价就翻倍。
 
-快照日期 <!-- stat:snapshot -->2026-12-25<!-- /stat --> · 共 <!-- stat:points_total -->442<!-- /stat --> 个「套餐 × 模型」点 · [全部图表（中英文、SVG / PNG）](charts/README.md)
+快照日期 <!-- stat:snapshot -->2026-12-28<!-- /stat --> · 共 <!-- stat:points_total -->446<!-- /stat --> 个「套餐 × 模型」点 · [全部图表（中英文、SVG / PNG）](charts/README.md)
 
 ## 命令行查询
 
@@ -55,7 +55,7 @@ node cli/dist/main.js allowance --company Anthropic --fee-band 0-30
 
 [SVG](charts/zh/pareto/帕累托_AA智力榜.svg) · [PNG](charts/zh/pareto/帕累托_AA智力榜.png) · [English SVG](charts/en/pareto/pareto-aa-intelligence.svg) · [English PNG](charts/en/pareto/pareto-aa-intelligence.png) · 图见页首
 
-Artificial Analysis Intelligence Index v5.1（快照 2026-12-20）。新旧版本（如 v5.1 与旧 v5.0.2 / v4.3）的分数不能直接比：换版后分数变低，不代表模型变差了。标 [AA estimate] 的是 AA 自己的估计值。
+Artificial Analysis Intelligence Index v5.1.1（快照 2026-12-27）。新旧版本（如 v5.1.1 与旧 v5.0.2 / v4.3）的分数不能直接比：换版后分数变低，不代表模型变差了。标 [AA estimate] 的是 AA 自己的估计值。
 
 ### AA 全知榜（世界知识）
 
@@ -63,7 +63,7 @@ Artificial Analysis Intelligence Index v5.1（快照 2026-12-20）。新旧版�
 
 ![AA 全知榜](charts/zh/pareto/帕累托_AA全知榜.svg)
 
-Artificial Analysis 知识与幻觉基准 AA-Omniscience v1.1（快照 2026-12-20）。采用主榜核心指标 Net Score（-100～100；0 表示答对与答错持平，负值表示幻觉多于答对），准确率与非幻觉率保留在配置存档中。
+Artificial Analysis 知识与幻觉基准 AA-Omniscience v1.1（快照 2026-12-27）。采用主榜核心指标 Net Score（-100～100；0 表示答对与答错持平，负值表示幻觉多于答对），准确率与非幻觉率保留在配置存档中。
 
 ### AA 编程 Agent 榜
 
@@ -71,7 +71,7 @@ Artificial Analysis 知识与幻觉基准 AA-Omniscience v1.1（快照 2026-12-2
 
 ![AA 编程 Agent 榜](charts/zh/pareto/帕累托_AA编程Agent榜.svg)
 
-Coding Agent Index v2.1（快照 2026-12-20）。每个分数对应一组测过的 harness × 模型 × effort。effort 调高不改变每 token 单价，但可能让每个任务多用 token。
+Coding Agent Index v2.1（快照 2026-12-27）。每个分数对应一组测过的 harness × 模型 × effort。effort 调高不改变每 token 单价，但可能让每个任务多用 token。
 
 ### Code Arena
 
@@ -79,7 +79,7 @@ Coding Agent Index v2.1（快照 2026-12-20）。每个分数对应一组测过�
 
 ![Code Arena](charts/zh/pareto/帕累托_CodeArena榜.svg)
 
-取 WebDev Overall 的 Arena Score（快照 2026-12-18），衡量的是做网页应用，不代表通用编程能力。
+取 WebDev Overall 的 Arena Score（快照 2026-12-23），衡量的是做网页应用，不代表通用编程能力。
 
 ### Agent Arena
 
@@ -87,7 +87,7 @@ Coding Agent Index v2.1（快照 2026-12-20）。每个分数对应一组测过�
 
 ![Agent Arena](charts/zh/pareto/帕累托_AgentArena榜.svg)
 
-Agent Arena Overall（快照 2026-12-18）。自 2026-11-18 起官方改用 Agent Arena Index，与旧版 Net Improvement % 不可直接比较。
+Agent Arena Overall（快照 2026-12-23）。自 2026-11-18 起官方改用 Agent Arena Index，与旧版 Net Improvement % 不可直接比较。
 
 ### Terminal-Bench 4.1
 
@@ -95,7 +95,7 @@ Agent Arena Overall（快照 2026-12-18）。自 2026-11-18 起官方改用 Agen
 
 ![Terminal-Bench 4.1](charts/zh/pareto/帕累托_TB4终端榜.svg)
 
-Stanford、Harbor 和 Laude Institute 维护的 66 题 Terminal-Bench 4.1 官方榜（快照 2026-12-18），<!-- stat:configs_terminal_bench_4 -->74<!-- /stat --> 个公开配置全部收录。
+Stanford、Harbor 和 Laude Institute 维护的 66 题 Terminal-Bench 4.1 官方榜（快照 2026-12-22），<!-- stat:configs_terminal_bench_4 -->76<!-- /stat --> 个公开配置全部收录。
 
 ### Terminal-Bench 4.1（AA）
 
@@ -103,7 +103,7 @@ Stanford、Harbor 和 Laude Institute 维护的 66 题 Terminal-Bench 4.1 官方
 
 ![Terminal-Bench 4.1（AA）](charts/zh/pareto/帕累托_TB4·AA榜.svg)
 
-同样 66 道 Terminal-Bench 4.1 题，由 Artificial Analysis 用自家 harness 跑（快照 2026-12-20）。两个 Terminal-Bench 榜因 harness 差异不可混用。
+同样 66 道 Terminal-Bench 4.1 题，由 Artificial Analysis 用自家 harness 跑（快照 2026-12-27）。两个 Terminal-Bench 榜因 harness 差异不可混用。
 
 ### FrontierCode 2.0（AA）
 
@@ -111,7 +111,7 @@ Stanford、Harbor 和 Laude Institute 维护的 66 题 Terminal-Bench 4.1 官方
 
 ![FrontierCode 2.0（AA）](charts/zh/pareto/帕累托_FrontierCode2·AA榜.svg)
 
-Artificial Analysis 基于 Cognition 132 道 FrontierCode 2.0 工程级代码可合并性题目，统一在自家开源 Stirrup harness 下独立实测（快照 2026-12-20），单一框架控制变量、覆盖国内外主流与开源新模型。
+Artificial Analysis 基于 Cognition 132 道 FrontierCode 2.0 工程级代码可合并性题目，统一在自家开源 Stirrup harness 下独立实测（快照 2026-12-27），单一框架控制变量、覆盖国内外主流与开源新模型。
 
 ### FrontierCS 2
 
@@ -119,7 +119,7 @@ Artificial Analysis 基于 Cognition 132 道 FrontierCode 2.0 工程级代码可
 
 ![FrontierCS 2](charts/zh/pareto/帕累托_FrontierCS2榜.svg)
 
-UC Berkeley BAIR 维护的 48 题计算机科学前沿研发基准（快照 2026-12-19），<!-- stat:configs_frontier_cs_2 -->30<!-- /stat --> 个公开模型 × harness 配置全部收录。采用官网主榜指标 FCI（FrontierCS Capabilities Index），通过率与单任务成本完整保留在配置存档中。
+UC Berkeley BAIR 维护的 48 题计算机科学前沿研发基准（快照 2026-12-20），<!-- stat:configs_frontier_cs_2 -->31<!-- /stat --> 个公开模型 × harness 配置全部收录。采用官网主榜指标 FCI（FrontierCS Capabilities Index），通过率与单任务成本完整保留在配置存档中。
 
 ### DeepSWE v1.1
 
@@ -133,7 +133,7 @@ UC Berkeley BAIR 维护的 48 题计算机科学前沿研发基准（快照 2026
 
 ### 真实单价
 
-全部 <!-- stat:points_priced -->441<!-- /stat --> 个有价格的订阅和 API 点，放在同一把 $/MTok 尺子上。
+全部 <!-- stat:points_priced -->445<!-- /stat --> 个有价格的订阅和 API 点，放在同一把 $/MTok 尺子上。
 
 [SVG](charts/zh/overview/单价总览.svg) · [PNG](charts/zh/overview/单价总览.png) · [数据表](charts/zh/overview/单价总览表.txt) · [English SVG](charts/en/overview/real-price-overview.svg) · [English PNG](charts/en/overview/real-price-overview.png) · [English table](charts/en/overview/real-price-overview-table.txt)
 
@@ -141,7 +141,7 @@ UC Berkeley BAIR 维护的 48 题计算机科学前沿研发基准（快照 2026
 
 ### 月额度
 
-<!-- stat:points_allowance -->413<!-- /stat --> 个有月额度的订阅点，按美元月费分三档，各档单独排序。不分档的全量图和混合比例图见[图表目录](charts/README.md)。
+<!-- stat:points_allowance -->416<!-- /stat --> 个有月额度的订阅点，按美元月费分三档，各档单独排序。不分档的全量图和混合比例图见[图表目录](charts/README.md)。
 
 **$0–30** · [SVG](charts/zh/overview/额度总览_月费0-30美元.svg) · [PNG](charts/zh/overview/额度总览_月费0-30美元.png) · [数据表](charts/zh/overview/额度总览表_月费0-30美元.txt) · [English SVG](charts/en/overview/monthly-allowance-overview-fee-0-30-usd.svg) · [English PNG](charts/en/overview/monthly-allowance-overview-fee-0-30-usd.png) · [English table](charts/en/overview/monthly-allowance-overview-fee-0-30-usd-table.txt)
 
@@ -161,29 +161,29 @@ UC Berkeley BAIR 维护的 48 题计算机科学前沿研发基准（快照 2026
 
 | 点 | 数量 |
 |---|---:|
-| 全部「套餐 × 模型」点 | <!-- stat:points_total -->442<!-- /stat --> |
-| 有月额度的订阅 | <!-- stat:points_allowance -->413<!-- /stat --> |
+| 全部「套餐 × 模型」点 | <!-- stat:points_total -->446<!-- /stat --> |
+| 有月额度的订阅 | <!-- stat:points_allowance -->416<!-- /stat --> |
 | 促销期不计额度（≈$0） | <!-- stat:points_unmetered -->1<!-- /stat --> |
-| 按量 API（标价） | <!-- stat:points_metered -->28<!-- /stat --> |
+| 按量 API（标价） | <!-- stat:points_metered -->29<!-- /stat --> |
 
 | 榜单 | 有分点 |
 |---|---:|
-| AA 智力榜 | <!-- stat:scored_aa_intelligence_index -->156<!-- /stat --> |
-| AA 全知榜（世界知识） | <!-- stat:scored_aa_omniscience -->184<!-- /stat --> |
-| AA 编程 Agent 榜 | <!-- stat:scored_aa_coding_agent_index -->167<!-- /stat --> |
-| Code Arena | <!-- stat:scored_arena_code -->368<!-- /stat --> |
-| Agent Arena | <!-- stat:scored_arena_agent_mode -->294<!-- /stat --> |
-| Terminal-Bench 4.1 | <!-- stat:scored_terminal_bench_4 -->292<!-- /stat --> |
-| Terminal-Bench 4.1（AA） | <!-- stat:scored_aa_terminal_bench_4 -->203<!-- /stat --> |
-| FrontierCode 2.0（AA） | <!-- stat:scored_aa_frontiercode_2 -->184<!-- /stat --> |
-| FrontierCS 2 | <!-- stat:scored_frontier_cs_2 -->180<!-- /stat --> |
+| AA 智力榜 | <!-- stat:scored_aa_intelligence_index -->142<!-- /stat --> |
+| AA 全知榜（世界知识） | <!-- stat:scored_aa_omniscience -->170<!-- /stat --> |
+| AA 编程 Agent 榜 | <!-- stat:scored_aa_coding_agent_index -->171<!-- /stat --> |
+| Code Arena | <!-- stat:scored_arena_code -->372<!-- /stat --> |
+| Agent Arena | <!-- stat:scored_arena_agent_mode -->298<!-- /stat --> |
+| Terminal-Bench 4.1 | <!-- stat:scored_terminal_bench_4 -->296<!-- /stat --> |
+| Terminal-Bench 4.1（AA） | <!-- stat:scored_aa_terminal_bench_4 -->189<!-- /stat --> |
+| FrontierCode 2.0（AA） | <!-- stat:scored_aa_frontiercode_2 -->170<!-- /stat --> |
+| FrontierCS 2 | <!-- stat:scored_frontier_cs_2 -->187<!-- /stat --> |
 | DeepSWE v1.1 | <!-- stat:scored_deepswe_1_1 -->244<!-- /stat --> |
 
 点数最多的几个套餐家族：Command Code GOAT <!-- stat:plans_command_code_goat -->70<!-- /stat --> 个、MiMo Token Plan <!-- stat:plans_mimo_token -->32<!-- /stat --> 个、OpenCode Go <!-- stat:plans_opencode_go -->29<!-- /stat --> 个、Droid Max <!-- stat:plans_droid_max -->27<!-- /stat --> 个、Ollama <!-- stat:plans_ollama -->22<!-- /stat --> 个、Step Plan <!-- stat:plans_step_plan -->30<!-- /stat --> 个。
 
 **下载：** [采用值 CSV](data/adopted.csv) · [计算结果 CSV](derived/points.csv) / [JSON](derived/points.json) · [数据说明](data/README.md) · [分日期原始证据](data/research/)
 
-**全部评测配置**（不只每个模型的最高分）：[评测配置存档](derived/benchmark-configurations.json)（[CSV](derived/benchmark-configurations.csv)）完整保留 <!-- stat:configs_total -->686<!-- /stat --> 条记录，含原始标签、harness、effort、分数区间和任务成本。[套餐与配置的映射](derived/benchmark-points.json)（[CSV](derived/benchmark-points.csv)）有 <!-- stat:refs_total -->3964<!-- /stat --> 条明确对应。不知道的 harness、effort 和区间一律留空，不猜。[全配置交互图](charts/zh/pareto/帕累托交互图.html)可以切换配置和思考强度；需下载后本地打开，Plotly 要联网。
+**全部评测配置**（不只每个模型的最高分）：[评测配置存档](derived/benchmark-configurations.json)（[CSV](derived/benchmark-configurations.csv)）完整保留 <!-- stat:configs_total -->681<!-- /stat --> 条记录，含原始标签、harness、effort、分数区间和任务成本。[套餐与配置的映射](derived/benchmark-points.json)（[CSV](derived/benchmark-points.csv)）有 <!-- stat:refs_total -->3743<!-- /stat --> 条明确对应。不知道的 harness、effort 和区间一律留空，不猜。[全配置交互图](charts/zh/pareto/帕累托交互图.html)可以切换配置和思考强度；需下载后本地打开，Plotly 要联网。
 
 ## 已知局限
 
