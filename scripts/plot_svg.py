@@ -110,7 +110,10 @@ def plan_name(plan, language):
                 .replace("Kimi 会员", "Kimi Membership")
                 .replace("闲时", "off-peak")
                 .replace("中间值", "midpoint")
-                .replace("忙时", "peak"))
+                .replace("忙时", "peak")
+                .replace("日间", "day")
+                .replace("夜间0.8×", "night 0.8x")
+                .replace("夜间", "night"))
     return plan.replace(" (9/14+)", " · 9/14+").replace(" (老客 ¥149)", " · 老客 ¥149").replace(" (促销至 10/31)", " · 促销至 10/31").replace(" (导入价至 11/30)", " · 导入价至 11/30")
 
 
@@ -174,6 +177,8 @@ FULL_TIER_LABEL_OFFSETS = {
     ("claude-haiku-5.5", "arena_code"): (-8, 20, "end"),
     ("claude-opus-5.5", "terminal_bench_4"): (40, 40, "end"),
     ("claude-sonnet-5.5", "terminal_bench_4"): (40, -40, "middle"),
+    ("claude-opus-5.6", "terminal_bench_4"): (-24, -42, "end"),
+    ("claude-sonnet-5.6", "terminal_bench_4"): (28, 36, "start"),
     ("deepseek-v4.1-flash", "terminal_bench_4"): (-32, -20, "end"),
     ("mimo-v2.6-flash", "open_design_arena"): (-8, -140, "end"),
 }

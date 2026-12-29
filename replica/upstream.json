@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "https://github.com/FeiZhuLulu/real-api-pricing.git",
   "ref": "refs/heads/main",
-  "commit": "468c9c03f6a2246b78569f6a2841a0a881a3dccc",
+  "commit": "67f24c4e94ad94bf11042cb3dcf6746839ebdee8",
   "managedFiles": [
     ".gitignore",
     "BUILD.md",
@@ -281,6 +281,7 @@
     "data/research/claude-max5x-opus55-round1-2026-10-03.json",
     "data/research/claude-opus55-max20x-round2-2026-09-30.json",
     "data/research/claude-opus55-round1-2026-09-23.json",
+    "data/research/claude-pro-56-weight-parity-and-anomaly-2026-12-29.json",
     "data/research/claude-pro-opus55-community-issue124-2026-10-18.json",
     "data/research/claude-pro-opus55-maintainer-5h-round1-2026-11-08.json",
     "data/research/claude-pro-sonnet55-maintainer-2026-12-08.json",

@@ -460,7 +460,8 @@ assert (ANTHROPIC_MIX["cache"], ANTHROPIC_MIX["cacheWrite"], ANTHROPIC_MIX["outp
 # Anthropic 5 分钟缓存写入价（platform.claude.com pricing；Fable 5.1 见 claude-fable51-round1-2026-09-13.json）
 ANTHROPIC_CACHE_WRITE_5M = {"claude-opus-5": 6.25, "claude-sonnet-5": 2.5, "claude-fable-5": 12.5,
                           "claude-fable-5.1": 12.5, "claude-fable-5.2": 10.0, "claude-opus-5.5": 5.0,
-                          "claude-sonnet-5.5": 2.5, "claude-haiku-5.5": 0.125}
+                          "claude-sonnet-5.5": 2.5, "claude-haiku-5.5": 0.125,
+                          "claude-opus-5.6": 5.0, "claude-sonnet-5.6": 2.5}
 
 
 def blended_anthropic(cached: float, write: float, out: float) -> float:
@@ -1130,6 +1131,29 @@ def kimi_allegretto_probe_monthly_yi(model: str) -> float:
 assert kimi_allegretto_probe_monthly_yi("kimi-k3.1-pro") == 12.74
 assert kimi_allegretto_probe_monthly_yi("kimi-k3.1-pro-highspeed") == 6.37
 assert kimi_allegretto_probe_monthly_yi("kimi-k2.8") == 15.65
+
+
+# Kimi K3.2 Flash（2026-12-22 发布；同期 Kimi 窗口调整：5h 窗翻倍至月池 8%、即月池 = 12.5 个 5h 窗，7 天限额取消）：
+#   - Allegretto (v1 ¥199)：2 日 26 次受控探针拟合 5h 窗系数 (0.0008, 0.04, 0.16)（严格匹配官方标价 1:1/50:4），
+#     等效 $93.75/月（¥625/月）；kimi-allegretto-k32-flash-round1-2026-12-23.json
+#   - Allegro (v1 ¥699)：K01 7 段干净月池 105.41pp 得 $224.70/月（wCV=0.88%），reset 后 84.22pp 得 $225.01/月（¥1,500.06/月，
+#     wCV=0.55%），取整 $225/月（¥1,500/月），精确 2.40× Allegretto（非 k3.1-pro 的 3.00×）；kimi-allegro-k32-flash-round1-2026-12-27.json
+KIMI_ALLEGRETTO_5H_PER_MONTH_DEC2026 = 12.5
+KIMI_ALLEGRETTO_K32_FLASH_COEF = (0.0008, 0.04, 0.16)  # (cache_read, input, output)
+KIMI_K32_FLASH_LIST = (0.006, 0.30, 1.20)              # USD/MTok: (cache_read, input, output)
+KIMI_ALLEGRO_K32_FLASH_MONTHLY_USD = 225.0
+
+
+def kimi_allegretto_k32_flash_monthly_yi() -> float:
+    return round(KIMI_ALLEGRETTO_5H_PER_MONTH_DEC2026 / blended(*KIMI_ALLEGRETTO_K32_FLASH_COEF) / 100, 2)
+
+
+def kimi_allegro_k32_flash_monthly_yi() -> float:
+    return round(KIMI_ALLEGRO_K32_FLASH_MONTHLY_USD / blended(*KIMI_K32_FLASH_LIST) / 100, 2)
+
+
+assert kimi_allegretto_k32_flash_monthly_yi() == 48.52
+assert kimi_allegro_k32_flash_monthly_yi() == 116.46
 
 
 def claude_pro_opus5_panel_monthly_yi() -> float:
@@ -1936,17 +1960,25 @@ def open_design_rows() -> list[tuple]:
     return rows
 
 
-# MiniMax M Plan 国内站 × DeepSeek V4.1 Flash（2026-12-24 修正）：
+# MiniMax M Plan 国内/国际站 × DeepSeek V4.1 Flash / MiniMax M4 / MiniMax M3.1 Flash（2026-12-29 更新）：
 # 四档 Go ¥49/年付¥490（1×）、Explore ¥119/¥1190（3×）、Build ¥469/¥4690（12×）、Scale ¥1299/¥12990（33×），
-# 四档均支持 DeepSeek V4.1 Flash；Go/Explore/Build 该模型只耗周额度无 5h 限额，Scale 全模型仅周额度。
-# M Plan 按 API 标价从共享周额度扣减，DeepSeek 沿用官方峰谷 2×/1×（工作日 09:00–12:00、14:00–18:00 北京时间，节假日除外）。
-# 2026-12-13 @klarkxy 实测 469 Build 档 DeepSeek Flash：API 价值约 ¥5.21 约消耗周额 2.3%（反推周额约 ¥226.5），
-# 与其此前数据「周额≈套餐价一半」一致（¥469×0.5=¥234.5/周，月化4周=2×月费；等效 0.5× 官方 API）；
-# 采用 Build 锚月 worth ¥938（¥469×0.5×4周）并按官方相对用量 Go 1×/Explore 3×/Build 12×/Scale 33× 派生其他档位。
-# 旧 M3.1 实测反推的 Go 月 worth ¥292.96（约 6×月费）与本次直接实测冲突，不用于本模型；既有 M3.1 六行 raw/measured 不改。
+# 按 API 标价从共享周额度扣减；2026-12-27 四次 100pp 满周打空实测（minimax-m-plan-build-cn-global-round1-2026-12-27.json）
+# 将 Build 锚由旧 2.3% 样本半价规则（¥234.5/周）升级为满周实测：
+#   - MM01 Build CN Annual × DeepSeek V4.1 Flash（两整周 200pp，¥243.0 与 ¥251.4/周 → 均值 ¥247.2/周，0.527× 月费）；
+#     工作日 09:00–12:00 / 14:00–18:00 北京时间 2× 忙时加价，无夜间 0.5× 折扣。
+#   - MM02 Build Global ($132/月) × DeepSeek V4.1 Flash（100pp 满周，$69.138/周纯 DS、含 10 次 M4 为 $70.358/周，0.524×–0.533× 月费）；
+#     同样严格执行北京时间工作日 2× 忙时加价。
+#   - MM01 Build CN Annual × MiniMax M4（100pp 满周 2,996 次调用，日间 1× 基准 ¥251.84/周，0.537× 月费）；
+#     第一方 M4 走日间 1×（09:00–23:00 CST）/ 夜间 0.5×（23:00–09:00 CST），无工作日 2× 忙时加价。
+#   - MiniMax M3.1 Flash（正式名）：官方 CN 标价 ¥0.10/¥1.00/¥4.00（标准混合价 ¥0.142/MTok），按 MM01 日间 1× 共享周池派生（low）；
+#     既有 6 条 minimax-m3.1-flash-preview 历史 raw 行保留不动。
 MINIMAX_M_PLAN_DEEPSEEK_EVIDENCE = "deepseek-v41-flash-minimax-m-plan-step-plan-2026-12-24.json"
-MINIMAX_M_PLAN_BUILD_WEEKLY_CNY = 469 * 0.5
-MINIMAX_M_PLAN_BUILD_MONTHLY_CNY = MINIMAX_M_PLAN_BUILD_WEEKLY_CNY * MONTH_WEEKS
+MINIMAX_M_PLAN_FULLBURN_EVIDENCE = "minimax-m-plan-build-cn-global-round1-2026-12-27.json"
+MINIMAX_M_PLAN_DS_BUILD_WEEKLY_CNY = (243.0 + 251.4) / 2
+MINIMAX_M_PLAN_DS_BUILD_MONTHLY_CNY = MINIMAX_M_PLAN_DS_BUILD_WEEKLY_CNY * MONTH_WEEKS
+MINIMAX_M_PLAN_DS_GLOBAL_BUILD_WEEKLY_USD = 69.138
+MINIMAX_M_PLAN_M4_BUILD_WEEKLY_CNY = 251.84
+MINIMAX_M_PLAN_M4_BUILD_MONTHLY_CNY = MINIMAX_M_PLAN_M4_BUILD_WEEKLY_CNY * MONTH_WEEKS
 MINIMAX_M_PLAN_SOURCE = (
     "https://platform.minimax.cn/docs/m-plan/faq；"
     "https://platform.minimax.cn/docs/m-plan/intro；"
@@ -1954,8 +1986,12 @@ MINIMAX_M_PLAN_SOURCE = (
     "https://platform.minimax.cn/docs/guides/pricing-paygo；"
     "https://www.minimax.cn/public/api/openplatform/charge/combo/products?biz_line=2&cycle_type=1&resource_package_type=7；"
     "https://www.minimax.cn/public/api/openplatform/charge/combo/products?biz_line=2&cycle_type=3&resource_package_type=7；"
-    "https://x.com/klarkxy；"
-    f"{MINIMAX_M_PLAN_DEEPSEEK_EVIDENCE}"
+    f"{MINIMAX_M_PLAN_DEEPSEEK_EVIDENCE}；"
+    f"{MINIMAX_M_PLAN_FULLBURN_EVIDENCE}"
+)
+MINIMAX_M_PLAN_GLOBAL_SOURCE = (
+    "https://platform.minimax.io/docs/m-plan/faq；"
+    f"{MINIMAX_M_PLAN_FULLBURN_EVIDENCE}"
 )
 MINIMAX_M_PLAN_DEEPSEEK_TIERS = (
     ("go", "Go", 49, 490, 1),
@@ -1966,10 +2002,15 @@ MINIMAX_M_PLAN_DEEPSEEK_TIERS = (
 
 
 def minimax_m_plan_rows() -> list[tuple]:
-    blend_cny = blended(0.02, 1.0, 4.0)
+    blend_ds_cny = blended(0.02, 1.0, 4.0)
+    blend_ds_usd = blended(0.003, 0.15, 0.60)
+    blend_m4_cny = blended(0.30, 5.0, 20.0)
+    blend_m31_cny = blended(0.10, 1.0, 4.0)
     rows = []
+
+    # 1. MiniMax M Plan CN × DeepSeek V4.1 Flash（16 行：4 档 × 月/年付 × 闲/忙时，由 MM01 200pp 满周实测锚更新）
     for tier, tier_name, monthly_cny, annual_cny, multiplier in MINIMAX_M_PLAN_DEEPSEEK_TIERS:
-        monthly_worth = MINIMAX_M_PLAN_BUILD_MONTHLY_CNY * multiplier / 12
+        monthly_worth = MINIMAX_M_PLAN_DS_BUILD_MONTHLY_CNY * multiplier / 12
         worth_s = f"{monthly_worth:.4f}".rstrip("0").rstrip(".")
         cost_ratio = monthly_worth / monthly_cny
         for annual in (False, True):
@@ -1977,9 +2018,9 @@ def minimax_m_plan_rows() -> list[tuple]:
             base_pid = f"minimax_m_plan_{tier}_cn" + ("_annual" if annual else "")
             base_label = f"MiniMax M Plan {tier_name} (CN{' Annual' if annual else ''})"
             for band, band_label, burn_mult in (("offpeak", "闲时", 1), ("peak", "忙时", 2)):
-                yi = round(monthly_worth / (blend_cny * burn_mult) / 100, 3)
+                yi = round(monthly_worth / (blend_ds_cny * burn_mult) / 100, 3)
                 period_desc = (
-                    "闲时 1×（工作日 09:00–12:00、14:00–18:00 北京时间之外，节假日除外）"
+                    "闲时 1×（工作日 09:00–12:00、14:00–18:00 北京时间之外，节假日除外；实测确认无夜间 0.5× 折扣）"
                     if burn_mult == 1 else
                     "忙时 2×（工作日 09:00–12:00、14:00–18:00 北京时间，节假日除外）"
                 )
@@ -1987,25 +2028,115 @@ def minimax_m_plan_rows() -> list[tuple]:
                     f"年付¥{annual_cny}，月比较费=年费/12；需整年预付，不是按月售价；"
                     "假设同档年付与月付周池相同，不是一次发放全年 token。"
                     if annual else
-                    f"月付常规价¥{monthly_cny}。"
+                    f"月付常规价¥{monthly_cny}，沿用同档年付满周实测周池。"
                 )
-                conf = "medium" if tier == "build" and not annual else "low"
+                if tier == "build" and annual:
+                    conf = "high"
+                elif tier == "build":
+                    conf = "medium"
+                else:
+                    conf = "low"
                 note = (
-                    f"新增{yi:g}亿（2026-12-13 社区实测+维护者口径）：M Plan {tier_name} 月付¥{monthly_cny} / 年付¥{annual_cny}，"
-                    f"官方相对用量 Go 1×/Explore 3×/Build 12×/Scale 33×；按 Build ¥469 档周额≈月费一半（¥234.5，4周=2×月费，"
-                    f"实测约¥226.5）折算本档月 API-worth：Build 锚月 worth ¥938（¥469×0.5×4周）× {multiplier}/12 = ¥{worth_s}"
-                    f"（约为本档月费 {cost_ratio:.2f}×）；M Plan 按 API 标价扣减，DeepSeek V4.1 Flash（1214）四档均支持，"
-                    "Go/Explore/Build 该模型只耗周额度、无 5h 限额，Scale 全模型仅周额度；"
-                    f"÷ DeepSeek 标准负载 {STANDARD_MIX['cache']:.0%}/{STANDARD_MIX['input']:.1%}/{STANDARD_MIX['output']:.1%} "
-                    f"混合价 ¥{blend_cny:.4f}/M（cached/input/output=¥0.02/¥1/¥4），{period_desc} → "
-                    f"¥{blend_cny * burn_mult:.4f}/M；月 ¥{worth_s} ÷ ¥{blend_cny * burn_mult:.4f}/M = {yi:g}亿/月。{billing_desc}"
-                    "旧 M3.1 反推锚（Go 月 worth ¥292.96）与本次实测冲突不采用；既有 M3.1 六行不改。"
-                    f"证据：{MINIMAX_M_PLAN_DEEPSEEK_EVIDENCE}"
+                    f"更新至{yi:g}亿（2026-12-29，MM01 200pp 满周实测升级旧半价锚）：M Plan {tier_name} 月付¥{monthly_cny} / 年付¥{annual_cny}，"
+                    f"官方相对用量 Go 1×/Explore 3×/Build 12×/Scale 33×；MM01 Build 年付两整周 100% 纯 DeepSeek-Flash 打空"
+                    f"（33,114 次调用：周1 ¥243.0、周2 ¥251.4，均值 ¥247.2/周＝月费 0.527×，较旧 ¥234.5 半价锚 +5.4%），"
+                    f"折本档月 API-worth ¥988.8 × {multiplier}/12 = ¥{worth_s}（约为月费 {cost_ratio:.2f}×）；"
+                    f"÷ DeepSeek 标准负载混合价 ¥{blend_ds_cny:.4f}/M（cached/input/output=¥0.02/¥1/¥4），{period_desc} → "
+                    f"¥{blend_ds_cny * burn_mult:.4f}/M；月 ¥{worth_s} ÷ ¥{blend_ds_cny * burn_mult:.4f}/M = {yi:g}亿/月。{billing_desc}"
+                    f"证据：{MINIMAX_M_PLAN_FULLBURN_EVIDENCE}；{MINIMAX_M_PLAN_DEEPSEEK_EVIDENCE}"
                 )
                 rows.append((f"{base_pid}_{band}", f"{base_label} {band_label}", price, "CNY",
                              "deepseek-v4.1-flash", yi, conf, MINIMAX_M_PLAN_SOURCE, note))
-    if len(rows) != 16 or len({r[0] for r in rows}) != 16:
-        raise ValueError("Expected exactly 16 unique MiniMax M Plan DeepSeek V4.1 Flash rows.")
+
+    # 2. MiniMax M Plan Build (Global) × DeepSeek V4.1 Flash（2 行：闲/忙时，MM02 100pp 满周实测）
+    global_monthly_usd = MINIMAX_M_PLAN_DS_GLOBAL_BUILD_WEEKLY_USD * MONTH_WEEKS
+    for band, band_label, burn_mult in (("offpeak", "闲时", 1), ("peak", "忙时", 2)):
+        yi = round(global_monthly_usd / (blend_ds_usd * burn_mult) / 100, 3)
+        period_desc = (
+            "闲时 1×（北京时间工作日 09:00–12:00、14:00–18:00 之外）"
+            if burn_mult == 1 else
+            "忙时 2×（北京时间工作日 09:00–12:00、14:00–18:00，4 段 100pp 实测证实国际站同样执行北京时间 2× 忙时，wCV=2.56%）"
+        )
+        note = (
+            f"新增{yi:g}亿（2026-12-29，MM02 100pp 满周实测，标准档，high）：国际站 M Plan Build $132/月，"
+            f"2026-12-23~12-26 完整 100pp 打空（25,980 次 DeepSeek-Flash 占 99.96%，另有 10 次 M4 约 $1.22），"
+            f"纯 DS 周池 ${MINIMAX_M_PLAN_DS_GLOBAL_BUILD_WEEKLY_USD:.3f}/周（月 ${global_monthly_usd:.2f}＝月费 0.524×/周；"
+            f"含 10 次 M4 为 $70.358/周 → 闲时 291.34 亿留作对照），"
+            f"÷ 国际站 DeepSeek 标准负载混合价 ${blend_ds_usd:.5f}/M（$0.003/$0.15/$0.60），{period_desc} → "
+            f"${blend_ds_usd * burn_mult:.5f}/M＝{yi:g}亿/月。证据：{MINIMAX_M_PLAN_FULLBURN_EVIDENCE}"
+        )
+        rows.append((f"minimax_m_plan_build_global_{band}", f"MiniMax M Plan Build (Global) {band_label}", 132, "USD",
+                     "deepseek-v4.1-flash", yi, "high", MINIMAX_M_PLAN_GLOBAL_SOURCE, note))
+
+    # 3. MiniMax M Plan CN × MiniMax M4（16 行：4 档 × 月/年付 × 日间 1× / 夜间 0.5×，MM01 100pp 满周实测）
+    for tier, tier_name, monthly_cny, annual_cny, multiplier in MINIMAX_M_PLAN_DEEPSEEK_TIERS:
+        monthly_worth = MINIMAX_M_PLAN_M4_BUILD_MONTHLY_CNY * multiplier / 12
+        worth_s = f"{monthly_worth:.4f}".rstrip("0").rstrip(".")
+        cost_ratio = monthly_worth / monthly_cny
+        for annual in (False, True):
+            price = annual_cny / 12 if annual else monthly_cny
+            base_pid = f"minimax_m_plan_{tier}_cn" + ("_annual" if annual else "")
+            base_label = f"MiniMax M Plan {tier_name} (CN{' Annual' if annual else ''})"
+            for band, band_label, burn_mult in (("day", "日间", 1.0), ("night", "夜间", 0.5)):
+                yi = round(monthly_worth / (blend_m4_cny * burn_mult) / 100, 3)
+                period_desc = (
+                    "日间 1×（09:00–23:00 CST；实测确认无工作日 2× 忙时加价）"
+                    if burn_mult == 1.0 else
+                    "夜间 0.5×（23:00–09:00 CST；19 个 5pp 分箱实测套 0.5× 后 wCV 由 0.304 降至 0.0854，同池用量翻倍）"
+                )
+                billing_desc = (
+                    f"年付¥{annual_cny}，月比较费=年费/12；需整年预付，不是按月售价；"
+                    "假设同档年付与月付周池相同，不是一次发放全年 token。"
+                    if annual else
+                    f"月付常规价¥{monthly_cny}，沿用同档年付满周实测周池。"
+                )
+                if tier == "build" and annual:
+                    conf = "high"
+                elif tier == "build":
+                    conf = "medium"
+                else:
+                    conf = "low"
+                note = (
+                    f"新增{yi:g}亿（2026-12-29，MM01 100pp 纯 M4 满周实测，标准档）：M Plan {tier_name} 月付¥{monthly_cny} / 年付¥{annual_cny}，"
+                    f"官方相对用量 Go 1×/Explore 3×/Build 12×/Scale 33×；MM01 Build 年付 2026-12-17~12-18 完整 100pp 纯 MiniMax-M4 打空"
+                    f"（2,996 次调用，含首读前 34 次 ¥2.50，日间基准 ¥251.84/周＝月费 0.537×；不含首读前 ¥249.34/周），"
+                    f"折本档日间月 API-worth ¥1,007.36 × {multiplier}/12 = ¥{worth_s}（约为月费 {cost_ratio:.2f}×）；"
+                    f"÷ 国内 M4 标准负载混合价 ¥{blend_m4_cny:.3f}/M（cached/input/output=¥0.30/¥5.00/¥20.00），{period_desc} → "
+                    f"¥{blend_m4_cny * burn_mult:.3f}/M＝{yi:g}亿/月。{billing_desc}"
+                    f"证据：{MINIMAX_M_PLAN_FULLBURN_EVIDENCE}"
+                )
+                rows.append((f"{base_pid}_{band}", f"{base_label} {band_label}", price, "CNY",
+                             "minimax-m4", yi, conf, MINIMAX_M_PLAN_SOURCE, note))
+
+    # 4. MiniMax M Plan CN × MiniMax M3.1 Flash 正式名（8 行：4 档 × 月/年付，按同共享周池日间 1× 基准派生；保留旧 preview 6 行不动）
+    for tier, tier_name, monthly_cny, annual_cny, multiplier in MINIMAX_M_PLAN_DEEPSEEK_TIERS:
+        monthly_worth = MINIMAX_M_PLAN_M4_BUILD_MONTHLY_CNY * multiplier / 12
+        worth_s = f"{monthly_worth:.4f}".rstrip("0").rstrip(".")
+        cost_ratio = monthly_worth / monthly_cny
+        for annual in (False, True):
+            price = annual_cny / 12 if annual else monthly_cny
+            base_pid = f"minimax_m_plan_{tier}_cn" + ("_annual" if annual else "")
+            base_label = f"MiniMax M Plan {tier_name} (CN{' Annual' if annual else ''})"
+            yi = round(monthly_worth / blend_m31_cny / 100, 3)
+            billing_desc = (
+                f"年付¥{annual_cny}，月比较费=年费/12；需整年预付，不是按月售价；"
+                "假设同档年付与月付周池相同，不是一次发放全年 token。"
+                if annual else
+                f"月付常规价¥{monthly_cny}。"
+            )
+            note = (
+                f"新增{yi:g}亿（2026-12-29，同共享周池按正式标价派生，标准档，low）：M Plan {tier_name} 月付¥{monthly_cny} / 年付¥{annual_cny}，"
+                f"沿用 MM01 Build 年付 100pp 实测日间 1× 共享周池（¥251.84/周，月 ¥1,007.36 × {multiplier}/12 = ¥{worth_s}，"
+                f"约为月费 {cost_ratio:.2f}×），÷ 国内官方 M3.1 Flash 标价标准负载混合价 ¥{blend_m31_cny:.3f}/M"
+                f"（cached/input/output=¥0.10/¥1.00/¥4.00）＝{yi:g}亿/月；保守按日间 1× 计（未单独实测 M3.1 Flash 是否享夜间 0.5×）；"
+                f"保留 2026-10-01 的 6 条 minimax-m3.1-flash-preview 历史 raw 行作对照不改动。{billing_desc}"
+                f"证据：{MINIMAX_M_PLAN_FULLBURN_EVIDENCE}；{MINIMAX_M_PLAN_DEEPSEEK_EVIDENCE}"
+            )
+            rows.append((base_pid, base_label, price, "CNY",
+                         "minimax-m3.1-flash", yi, "low", MINIMAX_M_PLAN_SOURCE, note))
+
+    if len(rows) != 42 or len({(r[0], r[4]) for r in rows}) != 42:
+        raise ValueError("Expected exactly 42 unique MiniMax M Plan rows.")
     return rows
 
 
@@ -2167,6 +2298,15 @@ SUBS = [
     ("kimi_allegretto_cn", "Kimi 会员 199", 199, "CNY", "kimi-k3.1-pro", kimi_allegretto_probe_monthly_yi("kimi-k3.1-pro"), "high", "社区付费 Allegretto(v1) 8 日受控三正交探针 + /coding/v1/usages 4 位小数 LP 拟合（2026-11-03~11-28）；Linux Do https://linux.do/t/topic/3071240；kimi-allegretto-k31-pro-coefficients-round1-2026-11-29.json", "新增12.74亿（2026-12-02，标准档，high）：受控探针拟合每百万 token 消耗 5h 窗系数（输入 0.281 / 缓存读 0.001407 / 输出 2.247，套餐内缓存读为输入 1/200），标准负载混合系数 0.019625/MTok，×25 窗/月（5 个 5h 窗/周 × 5 周/月）＝12.74 亿（可行区间 12.68–12.75 亿）。在维护者 10-27 面板样本 mix（98.2% 缓存）下预测 19.66 亿，与实测 raw 19.46 亿仅差 1.0%，同时使 Allegro/Allegretto 比值回归 37.95÷12.74=2.98×≈官方 3×；≤256K 上下文实测"),
     ("kimi_allegretto_cn", "Kimi 会员 199", 199, "CNY", "kimi-k3.1-pro-highspeed", kimi_allegretto_probe_monthly_yi("kimi-k3.1-pro-highspeed"), "medium", "社区付费 Allegretto(v1) 受控探针（2026-11-14）+ 本仓库两份本地 Highspeed 样本交叉验算；kimi-allegretto-k31-pro-coefficients-round1-2026-11-29.json", "新增6.37亿（2026-12-02，标准档，medium）：受控探针系数（输入 0.562 / 缓存读 0.002814 / 输出 4.494）精确为 k3.1-pro 的 2×，标准负载 ×25 窗/月＝6.37 亿（区间 6.36–6.40 亿）。交叉验算本仓库两份本地实测（10-24 预测 81.47%/16.29% vs 实测 81.64%/16.33%；11-02 预测 29.79% vs 面板 30%）误差 ≤0.3pp；单日探针 → medium"),
     ("kimi_allegretto_cn", "Kimi 会员 199", 199, "CNY", "kimi-k2.8", kimi_allegretto_probe_monthly_yi("kimi-k2.8"), "high", "社区付费 Allegretto(v1) 8 日受控探针（kimi-for-coding 现服 K2.8 Preview：7 日半价期精确 0.5× + 11-28 原价实测）；kimi-allegretto-k31-pro-coefficients-round1-2026-11-29.json", "新增15.65亿（2026-12-02，标准档，high）：kimi-for-coding（K2.8 Preview）原价 5h 窗系数（输入 0.20 / 缓存读 0.001 / 输出 2.0），标准负载混合系数 0.01597/MTok，×25 窗/月＝15.65 亿（区间 15.45–15.68 亿）。8 个日期（含 7 次半价活动 0.5× 与 1 次活动后原价）完全一致；保留原 kimi-k2.7-code 历史行作对照；当前暂缺主流榜单分数"),
+    # Kimi K3.1 Pro 其余 v1 档位（2026-12-29 补齐）—— 沿用 Allegretto 12.74 亿（high）按官方 4/20、60/20 倍率派生；
+    #   Allegro 38.22 亿经 PR #338（magpie-single-model-weekly-round5-2026-12-22.json）K01 5 段纯 k3.1-pro 实测交叉验证（2.98×–3.00× Allegretto）；
+    #   Andante ¥49 按官方限制仍不挂 K3+。
+    ("kimi_moderato_cn", "Kimi 会员 99", 99, "CNY", "kimi-k3.1-pro", round(kimi_allegretto_probe_monthly_yi("kimi-k3.1-pro") * 4 / 20, 2), "medium", "199档 k3.1-pro 探针锚 12.74 亿 × 官方 4/20；kimi-allegretto-k31-pro-coefficients-round1-2026-11-29.json", "新增2.55亿（2026-12-29，标准档，medium）：199 档实测锚 12.74 亿 × 官方 Code credits 倍率 4/20，非独立实测；Andante ¥49 按官方限制继续不挂 K3+"),
+    ("kimi_allegro_cn", "Kimi 会员 699", 699, "CNY", "kimi-k3.1-pro", round(kimi_allegretto_probe_monthly_yi("kimi-k3.1-pro") * 60 / 20, 2), "medium", "199档 k3.1-pro 探针锚 12.74 亿 × 官方 60/20；经 K01 Allegro 5 段纯模型实测交叉验证（2.98×–3.00×）；kimi-allegretto-k31-pro-coefficients-round1-2026-11-29.json；magpie-single-model-weekly-round5-2026-12-22.json", "新增38.22亿（2026-12-29，标准档，medium）：199 档实测锚 12.74 亿 × 官方 60/20；交叉验算 PR #338 K01 Allegro 5 段纯 k3.1-pro 实测（C1–C5 对照 Allegretto LP 系数比值 2.9771–2.9981×）吻合 3.00×，亦与 #182 kimi-k3 直测 37.95 亿（差 0.7%）一致"),
+    # Kimi K3.2 Flash（v1）—— Allegretto 与 Allegro 均有独立实测（PR #341 / PR #352）；注意 Allegro 实测为 Allegretto 的 2.40×（非 3.00×）
+    ("kimi_allegretto_cn", "Kimi 会员 199", 199, "CNY", "kimi-k3.2-flash", kimi_allegretto_k32_flash_monthly_yi(), "high", "付费 Allegretto(v1) 2 日 26 次受控探针 + /coding/v1/usages 4 位小数拟合（2026-12-22~12-23）；kimi-allegretto-k32-flash-round1-2026-12-23.json", "新增48.52亿（2026-12-29，标准档，high）：2026-12-22 窗口调整后 5h 窗占月池 8%（月池＝12.5 窗、7 天限额取消），26 次受控探针得 5h 窗系数（缓存读 0.0008 / 输入 0.04 / 输出 0.16，严格匹配官方标价 $0.006/$0.30/$1.20），标准负载下 48.52 亿/月（等效 $93.75/月＝¥625/月）；≤256K 上下文实测"),
+    ("kimi_moderato_cn", "Kimi 会员 99", 99, "CNY", "kimi-k3.2-flash", round(kimi_allegretto_k32_flash_monthly_yi() * 4 / 20, 2), "medium", "199档 k3.2-flash 探针锚 48.52 亿 × 官方 4/20；kimi-allegretto-k32-flash-round1-2026-12-23.json", "新增9.70亿（2026-12-29，标准档，medium）：199 档实测锚 48.52 亿 × 官方 4/20 派生，非独立实测"),
+    ("kimi_allegro_cn", "Kimi 会员 699", 699, "CNY", "kimi-k3.2-flash", kimi_allegro_k32_flash_monthly_yi(), "high", "维护者付费 Allegro(v1) K01 账号 7 段干净月池遥测（105.41pp、34,808 次调用，2026-12-23~12-26）；kimi-allegro-k32-flash-round1-2026-12-27.json", "新增116.46亿（2026-12-29，标准档，high）：7 段干净月池合计 105.41pp 得 $224.70/月（116.31 亿，wCV=0.88%），reset 后连续 84.22pp 得 $225.01/月（¥1,500.06/月，116.46 亿，wCV=0.55%），采整基准 $225/月（¥1,500/月）÷ 标准混合价 $0.01932/MTok＝116.46 亿/月；精确为 Allegretto 48.52 亿的 2.40×（并非 k3.1-pro 的 3.00×）"),
     # K2.7 Standard —— ¥199纯模型面板直接按月百分比反推；其余档按官方Code credits 1x/4x/20x/60x
     ("kimi_allegretto_cn", "Kimi 会员 199", 199, "CNY", "kimi-k2.7-code", kimi_k27_199_monthly_yi(), "medium", f"V2EX纯K2.7面板 {KIMI_K27_199_USED_TOKENS}/{KIMI_K27_199_MONTHLY_USED_FRACTION:.2%}=15.68亿；kimi-k27-round7-2026-09-08.json；kimi-k27-adoption-round8-2026-09-08.json", "新增K2.7 Standard独立点：采用直接月%反推15.68亿，不与较弱的699档混合样本取中点；可信范围约15.6~16.7亿。单一纯模型账号证据high，但跨账号/时期采用降为medium；未折算：只有 cache 读＋合计，缺 input/output 分项"),
     ("kimi_moderato_cn", "Kimi 会员 99", 99, "CNY", "kimi-k2.7-code", round(kimi_k27_199_monthly_yi() * 4 / 20, 2), "medium", "199档×官方4/20；kimi-k27-adoption-round8-2026-09-08.json", "新增3.14亿：继承199档15.68亿与官方Code credits倍率；非独立实测"),
@@ -2185,6 +2325,15 @@ SUBS = [
     ("kimi_pro_cn", "Kimi Pro 199", 199, "CNY", "kimi-k2.7-code", round(kimi_k27_199_monthly_yi() / 2, 2), "medium", "官方新套餐页+维护者裁定v2=v1×1/2；kimi-v2-plans-round1-2026-10-26.json", "新增7.84亿（v2）：Pro ¥199 接 Allegretto ¥199 价位＝v1 15.68亿×1/2；非独立实测"),
     ("kimi_max_cn", "Kimi Max 699", 699, "CNY", "kimi-k2.7-code", round(kimi_k27_199_monthly_yi() * 60 / 20 / 2, 2), "medium", "官方新套餐页+维护者裁定v2=v1×1/2；kimi-v2-plans-round1-2026-10-26.json", "新增23.52亿（v2）：Max ¥699 接 Allegro ¥699 价位＝v1 47.04亿×1/2；非独立实测"),
     ("kimi_ultra_cn", "Kimi Ultra 1399", 1399, "CNY", "kimi-k2.7-code", round(kimi_k27_199_monthly_yi() * 60 / 20 / 2 * 2, 2), "medium", "官方新套餐页「Ultra为Max的2倍」+维护者裁定v2=v1×1/2；kimi-v2-plans-round1-2026-10-26.json", "新增47.04亿（v2）：Ultra ¥1399 无 v1 同价对照，按官方 Agent 额度 28/14=2× Max 派生；数值恰同 v1 Allegro；非独立实测"),
+    # Kimi 新套餐（v2）× kimi-k3.1-pro / kimi-k3.2-flash（2026-12-29 补齐）—— 沿用维护者裁定 v2 = 同价 v1 × 1/2、Ultra = 2× Max
+    ("kimi_plus_cn", "Kimi Plus 99", 99, "CNY", "kimi-k3.1-pro", round(kimi_allegretto_probe_monthly_yi("kimi-k3.1-pro") * 4 / 20 / 2, 2), "medium", "官方新套餐页+维护者裁定v2=v1×1/2；kimi-v2-plans-round1-2026-10-26.json；kimi-allegretto-k31-pro-coefficients-round1-2026-11-29.json", "新增1.27亿（2026-12-29，v2，标准档）：Plus ¥99 接 Moderato ¥99 价位＝v1 2.55亿×1/2；非独立实测"),
+    ("kimi_pro_cn", "Kimi Pro 199", 199, "CNY", "kimi-k3.1-pro", round(kimi_allegretto_probe_monthly_yi("kimi-k3.1-pro") / 2, 2), "medium", "官方新套餐页+维护者裁定v2=v1×1/2；kimi-v2-plans-round1-2026-10-26.json；kimi-allegretto-k31-pro-coefficients-round1-2026-11-29.json", "新增6.37亿（2026-12-29，v2，标准档）：Pro ¥199 接 Allegretto ¥199 价位＝v1 12.74亿×1/2；非独立实测"),
+    ("kimi_max_cn", "Kimi Max 699", 699, "CNY", "kimi-k3.1-pro", round(kimi_allegretto_probe_monthly_yi("kimi-k3.1-pro") * 60 / 20 / 2, 2), "medium", "官方新套餐页+维护者裁定v2=v1×1/2；kimi-v2-plans-round1-2026-10-26.json；kimi-allegretto-k31-pro-coefficients-round1-2026-11-29.json", "新增19.11亿（2026-12-29，v2，标准档）：Max ¥699 接 Allegro ¥699 价位＝v1 38.22亿×1/2；非独立实测"),
+    ("kimi_ultra_cn", "Kimi Ultra 1399", 1399, "CNY", "kimi-k3.1-pro", round(kimi_allegretto_probe_monthly_yi("kimi-k3.1-pro") * 60 / 20, 2), "medium", "官方新套餐页「Ultra为Max的2倍」+维护者裁定v2=v1×1/2；kimi-v2-plans-round1-2026-10-26.json；kimi-allegretto-k31-pro-coefficients-round1-2026-11-29.json", "新增38.22亿（2026-12-29，v2，标准档）：Ultra ¥1399 按官方 28/14=2× Max 派生，数值恰同 v1 Allegro；非独立实测"),
+    ("kimi_plus_cn", "Kimi Plus 99", 99, "CNY", "kimi-k3.2-flash", round(kimi_allegretto_k32_flash_monthly_yi() * 4 / 20 / 2, 2), "medium", "官方新套餐页+维护者裁定v2=v1×1/2；kimi-v2-plans-round1-2026-10-26.json；kimi-allegretto-k32-flash-round1-2026-12-23.json", "新增4.85亿（2026-12-29，v2，标准档）：Plus ¥99 接 Moderato ¥99 价位＝v1 9.70亿×1/2；非独立实测"),
+    ("kimi_pro_cn", "Kimi Pro 199", 199, "CNY", "kimi-k3.2-flash", round(kimi_allegretto_k32_flash_monthly_yi() / 2, 2), "medium", "官方新套餐页+维护者裁定v2=v1×1/2；kimi-v2-plans-round1-2026-10-26.json；kimi-allegretto-k32-flash-round1-2026-12-23.json", "新增24.26亿（2026-12-29，v2，标准档）：Pro ¥199 接 Allegretto ¥199 价位＝v1 48.52亿×1/2；非独立实测"),
+    ("kimi_max_cn", "Kimi Max 699", 699, "CNY", "kimi-k3.2-flash", round(kimi_allegro_k32_flash_monthly_yi() / 2, 2), "medium", "官方新套餐页+维护者裁定v2=v1×1/2；kimi-v2-plans-round1-2026-10-26.json；kimi-allegro-k32-flash-round1-2026-12-27.json", "新增58.23亿（2026-12-29，v2，标准档）：Max ¥699 接 Allegro ¥699 价位＝v1 实测 116.46亿×1/2；非独立实测"),
+    ("kimi_ultra_cn", "Kimi Ultra 1399", 1399, "CNY", "kimi-k3.2-flash", round(kimi_allegro_k32_flash_monthly_yi(), 2), "medium", "官方新套餐页「Ultra为Max的2倍」+维护者裁定v2=v1×1/2；kimi-v2-plans-round1-2026-10-26.json；kimi-allegro-k32-flash-round1-2026-12-27.json", "新增116.46亿（2026-12-29，v2，标准档）：Ultra ¥1399 按官方 28/14=2× Max 派生，数值恰同 v1 Allegro 实测；非独立实测"),
     # Kimi 海外 —— 不单画：官方 Code credits 倍率 1×/5×/15×/30× 与国内 1/4/20/60× 体系不同，且无绝对 token 证据；
     #   同名档按 KIMI_INTL 并入国内点、按国际版美元标价展示，仅海外档（Vivace $199）仍不画
     # 智谱 —— 官方周积分与三段积分系数按项目统一标准负载换算；忙时与闲时分开按月展示。
@@ -2303,6 +2452,10 @@ DERIVED = [
     #   × 标价混合价比派生，非实测（池权重=价格比假设，Haiku ~19.5× 外推敏感 → 全档 low）；
     #   Haiku 按 90/10 分段混合（2026-10-08 裁定），纯 ≤100K 与 50/50 留注；5x 锚同套餐 Opus 5.5 直测行（2026-10-08 裁定，不再借 20x÷2）
     ("claude_pro", "claude-opus-5.5", "claude-haiku-5.5", RATIO_HAIKU55, "low", f"新增{CLAUDE_PRO_OPUS55_PRICE_RATIO_ANCHOR_YI*RATIO_HAIKU55:.2f}亿：Pro Opus5.5 实测锚 {CLAUDE_PRO_OPUS55_PRICE_RATIO_ANCHOR_YI:g}亿 × 混合价比 {RATIO_HAIKU55:.4f}（Opus5.5 $0.419 vs Haiku5.5 90/10 分段混合 ${HAIKU55_BLEND:.6f}：≤100K 档 $0.015325 占 90%、>100K 档 $0.076625 占 10%，2026-10-08 裁定按 token 近似 90% 落 ≤100K；社区说法为约 90% 请求 <100K，按请求数折 token 会低估 >100K 份额）；不采：纯 ≤100K 档 {CLAUDE_PRO_OPUS55_PRICE_RATIO_ANCHOR_YI*RATIO_HAIKU55_LE100K:.2f}亿、50/50 {CLAUDE_PRO_OPUS55_PRICE_RATIO_ANCHOR_YI*RATIO_HAIKU55_5050:.2f}亿；X @1kartikkabadi1 推算图；claude-haiku55-round1-2026-10-08.json", True),
+    # Opus 5.6 / Sonnet 5.6 × Pro（2026-12-29）：同号单日 5h 窗对照实证 5.6 与 5.5 标价及扣减权重均 1:1 一致，
+    #   由已详尽实测的 Pro 5.5 锚点 1:1 派生（low）；该第三方账号绝对池异常偏低（~$15/5h、~$187/周）且当日被封，仅留作异常观察不采信。
+    ("claude_pro", "claude-opus-5.5", "claude-opus-5.6", 1.0, "low", f"新增{claude_pro_opus55_monthly_yi():g}亿（2026-12-29，Anthropic 档，low）：与 Opus 5.5 官方三段价与缓存写完全一致（$0.2/$4/$20，5m 写 $5 / 1h 写 $8），同号单日 5h 窗对照（Claude Code 2.1.358，2026-12-29）证实 Opus 5.6（$14.0–15.4/5h）与 Opus 5.5（$13.2–15.6/5h）同池 1:1 扣减，故按 Pro Opus 5.5 基准 {claude_pro_opus55_monthly_yi():g}亿 1:1 派生。同账号 7d 12%→22% 绝对周池偏低（~$187/周、~$15/5h）且当日被封，存在第三方号风控限流嫌疑，绝对池值仅留观察不采信；Max 5x/20x 暂不跨档派生。证据：claude-pro-56-weight-parity-and-anomaly-2026-12-29.json；goat-sonnet56-savant15-ergo-cache-write-round1-2026-12-22.json。", True),
+    ("claude_pro", "claude-sonnet-5.5", "claude-sonnet-5.6", 1.0, "low", f"新增{claude_pro_sonnet55_monthly_yi():g}亿（2026-12-29，Anthropic 档，low）：与 Sonnet 5.5 官方三段价与缓存写完全一致（$0.1/$2/$10，5m 写 $2.5 / 1h 写 $4），同号单日 5h 窗对照（Claude Code 2.1.358，2026-12-29）证实 Sonnet 5.6（$10.0/5h）与 Sonnet 5.5（$9.9–10.1/5h）同池 1:1 扣减，且 Sonnet 对 Opus 维持 ~1.5×/USD 权重（与 2026-12-08 A-B-A 实测闭合），故按 Pro Sonnet 5.5 基准 {claude_pro_sonnet55_monthly_yi():g}亿 1:1 派生。同账号绝对池偏低且当日被封，绝对值仅作观察不采信；Max 5x/20x 暂不跨档派生。证据：claude-pro-56-weight-parity-and-anomaly-2026-12-29.json；goat-sonnet56-savant15-ergo-cache-write-round1-2026-12-22.json。", True),
     ("claude_max_20x", "claude-opus-5.5", "claude-sonnet-5.5", RATIO_SONNET55, "low", f"新增{CLAUDE_OPUS55_MAX20X_MONTHLY_YI*RATIO_SONNET55:.2f}亿：20x Opus5.5 采用值 {CLAUDE_OPUS55_MAX20X_MONTHLY_YI:g}亿 × 混合价比 {RATIO_SONNET55:g}，同 Pro 口径派生非实测；claude-haiku55-round1-2026-10-08.json", True),
     ("claude_max_20x", "claude-opus-5.5", "claude-haiku-5.5", RATIO_HAIKU55, "low", f"新增{CLAUDE_OPUS55_MAX20X_MONTHLY_YI*RATIO_HAIKU55:.2f}亿：20x Opus5.5 采用值 {CLAUDE_OPUS55_MAX20X_MONTHLY_YI:g}亿 × 混合价比 {RATIO_HAIKU55:.4f}（Haiku5.5 90/10 分段混合），同 Pro 口径派生非实测；外推幅度大，若池权重偏离价格比须重推；不采：纯 ≤100K {CLAUDE_OPUS55_MAX20X_MONTHLY_YI*RATIO_HAIKU55_LE100K:.2f}亿、50/50 {CLAUDE_OPUS55_MAX20X_MONTHLY_YI*RATIO_HAIKU55_5050:.2f}亿；claude-haiku55-round1-2026-10-08.json", True),
     ("claude_max_5x", "claude-opus-5.5", "claude-sonnet-5.5", RATIO_SONNET55, "low", f"新增{claude_max5x_opus55_monthly_yi()*RATIO_SONNET55:.2f}亿：5x Opus5.5 直测锚 {claude_max5x_opus55_monthly_yi():g}亿 × 混合价比 {RATIO_SONNET55:g}，同 Pro 口径派生非实测；2026-10-08 裁定锚同套餐直测行，不用 20x÷2（得 {CLAUDE_OPUS55_MAX20X_MONTHLY_YI*RATIO_SONNET55/CLAUDE_WEEKLY_20X_TO_5X:.2f}亿，不采）；claude-haiku55-round1-2026-10-08.json", False),
@@ -2359,6 +2512,8 @@ METERED = [
     ("anthropic_fable52_api", "Claude Fable 5.2 API", "claude-fable-5.2", 0.2, 8.0, 40.0, "https://platform.claude.com/docs/en/about-claude/pricing；base input $8/out $40（较 Fable 5.1 降 20%），cache read $0.20=base input×0.025，写 $10/5m $16/1h；list-prices-nov2026-round1-2026-11-21.json"),
     ("anthropic_opus55_api", "Claude Opus 5.5 API", "claude-opus-5.5", 0.2, 4.0, 20.0, "platform.claude.com/docs/en/about-claude/pricing；cache read $0.20=base input×0.05（其他模型0.1×）、写 $5/5m $8/1h、Fast $8/$40；claude-opus55-round1-2026-09-23.json"),
     ("anthropic_sonnet55_api", "Claude Sonnet 5.5 API", "claude-sonnet-5.5", 0.1, 2.0, 10.0, "platform.claude.com/docs/en/about-claude/pricing；2026-09-28 发布价 cache read $0.20（同 Sonnet 5），Haiku 5.5 发布日降至 $0.10=base input×0.05（同 Opus 5.5 口径）；in/out 与写 $2.5/5m 不变；claude-haiku55-round1-2026-10-08.json"),
+    ("anthropic_opus56_api", "Claude Opus 5.6 API", "claude-opus-5.6", 0.2, 4.0, 20.0, "platform.claude.com/docs/en/about-claude/pricing；2026-12-22 发布，维持 Opus 5.5 标价（cached $0.20/in $4/out $20、写 $5/5m $8/1h）；goat-sonnet56-savant15-ergo-cache-write-round1-2026-12-22.json；claude-pro-56-weight-parity-and-anomaly-2026-12-29.json"),
+    ("anthropic_sonnet56_api", "Claude Sonnet 5.6 API", "claude-sonnet-5.6", 0.1, 2.0, 10.0, "platform.claude.com/docs/en/about-claude/pricing；2026-12-22 发布，维持 Sonnet 5.5 标价（cached $0.10/in $2/out $10、写 $2.5/5m $4/1h）；goat-sonnet56-savant15-ergo-cache-write-round1-2026-12-22.json；claude-pro-56-weight-parity-and-anomaly-2026-12-29.json"),
     ("anthropic_haiku55_api", "Claude Haiku 5.5 API", "claude-haiku-5.5", 0.01, 0.1, 0.5, "platform.claude.com/docs/en/about-claude/pricing；2026-10-08 发布，迄今最便宜最快迷你模型，官方称平均比 Haiku 4.5 便宜 ~75%；≤100K 档 cached $0.01/in $0.10/out $0.50、写 $0.125/5m；>100K 档 5×（cached $0.05/in $0.50/out $2.50、写 $0.625/5m）；按 90/10 分段混合；claude-haiku55-round1-2026-10-08.json"),
     ("openai_astra62_api", "GPT-6.2 Astra API", "gpt-6.2-astra", 0.4, 8.0, 40.0, "https://developers.openai.com/api/docs/models/gpt-6.2-astra.md；https://openai.com/index/introducing-gpt-6-2-astra-sol/；2026-11-17 发布，较 GPT-6 Astra 降价 20%，30m 缓存写 $10 不进标准负载；official-gpt-62-astra-sol-api-2026-11-19.json"),
     ("openai_astra63_api", "GPT-6.3 Astra API", "gpt-6.3-astra", 0.4, 8.0, 40.0, "https://developers.openai.com/api/docs/models/gpt-6.3-astra.md；https://openai.com/index/introducing-gpt-6-3-astra/；2026-12-11 发布，维持 GPT-6.2 Astra 短上下文（≤272K）标准标价 $0.40/$8/$40，30m 缓存写 $10 不进标准负载；list-prices-gpt63-astra-2026-12-27.json"),
@@ -2443,8 +2598,12 @@ DATA_DATES = {
                  "mimo-v2.6-flash", "deepseek-v4-pro", "deepseek-v4-flash", "glm-5.3-flash",
                  "kimi-k2.7-code", "hy4-preview", "deepseek-v4-flash-vision-exp")},
     ("minimax_m_plan_go_cn", "minimax-m3.1-flash-preview"): ("2026-10-01", "sample"),
-    ("minimax_m_plan_build_cn_offpeak", "deepseek-v4.1-flash"): ("2026-12-13", "sample"),
-    ("minimax_m_plan_build_cn_peak", "deepseek-v4.1-flash"): ("2026-12-13", "sample"),
+    ("minimax_m_plan_build_cn_annual_offpeak", "deepseek-v4.1-flash"): ("2026-12-23~2026-12-26", "sample"),
+    ("minimax_m_plan_build_cn_annual_peak", "deepseek-v4.1-flash"): ("2026-12-23~2026-12-26", "sample"),
+    ("minimax_m_plan_build_global_offpeak", "deepseek-v4.1-flash"): ("2026-12-23~2026-12-26", "sample"),
+    ("minimax_m_plan_build_global_peak", "deepseek-v4.1-flash"): ("2026-12-23~2026-12-26", "sample"),
+    ("minimax_m_plan_build_cn_annual_day", "minimax-m4"): ("2026-12-17~2026-12-18", "sample"),
+    ("minimax_m_plan_build_cn_annual_night", "minimax-m4"): ("2026-12-17~2026-12-18", "sample"),
     ("chatgpt_plus", "gpt-5.6-sol"): ("2026-07-30", "sample"),
     ("chatgpt_pro_20x", "gpt-5.6-sol"): ("2026-06-10~2026-09-06", "sample"),
     ("chatgpt_plus", "gpt-5.6-luna"): ("2026-09-08", "sample"),
@@ -2482,6 +2641,10 @@ DATA_DATES = {
     ("claude_max_5x", "claude-opus-5.5"): ("2026-09-29~2026-10-03", "sample"),
     ("claude_pro", "claude-opus-5.5"): ("2026-09-22~2026-11-07", "sample"),
     ("claude_pro", "claude-sonnet-5.5"): ("2026-12-06~2026-12-08", "sample"),
+    ("claude_pro", "claude-opus-5.6"): ("2026-09-22~2026-12-29", "derived",
+                                        "Claude Pro · claude-opus-5.5；5.6 与 5.5 同池 1:1 核验 2026-12-29"),
+    ("claude_pro", "claude-sonnet-5.6"): ("2026-12-06~2026-12-29", "derived",
+                                          "Claude Pro · claude-sonnet-5.5；5.6 与 5.5 同池 1:1 核验 2026-12-29"),
     ("claude_pro", "claude-haiku-5.5"): ("2026-09-22~2026-09-27", "derived", "Claude Pro · claude-opus-5.5"),
     ("claude_team", "claude-opus-5.5"): ("2026-09-30~2026-10-06", "sample"),
     ("supergrok", "grok-4.6"): ("2026-08-23~2026-09-20", "sample"),
@@ -2496,6 +2659,8 @@ DATA_DATES = {
     ("kimi_allegretto_cn", "kimi-k3.1-pro"): ("2026-11-03~2026-11-28", "sample"),
     ("kimi_allegretto_cn", "kimi-k3.1-pro-highspeed"): ("2026-11-14", "sample"),
     ("kimi_allegretto_cn", "kimi-k2.8"): ("2026-11-03~2026-11-28", "sample"),
+    ("kimi_allegretto_cn", "kimi-k3.2-flash"): ("2026-12-22~2026-12-23", "sample"),
+    ("kimi_allegro_cn", "kimi-k3.2-flash"): ("2026-12-23~2026-12-26", "sample"),
     ("kimi_allegretto_cn", "kimi-k2.7-code"): ("2026-08-20", "sample"),
     ("aliyun_coding_pro_cn", "qwen3.7-plus"): ("2026-07~2026-08", "sample"),
     ("minimax_token_plus_cn", "minimax-m3"): ("2026-06-01", "official"),
@@ -2530,6 +2695,8 @@ DATA_DATES = {
     ("anthropic_fable52_api", "claude-fable-5.2"): ("2026-11-10", "official"),
     ("anthropic_opus55_api", "claude-opus-5.5"): ("2026-09-23", "official"),
     ("anthropic_sonnet55_api", "claude-sonnet-5.5"): ("2026-10-08", "official"),
+    ("anthropic_opus56_api", "claude-opus-5.6"): ("2026-12-22", "official"),
+    ("anthropic_sonnet56_api", "claude-sonnet-5.6"): ("2026-12-22", "official"),
     ("anthropic_haiku55_api", "claude-haiku-5.5"): ("2026-10-08", "official"),
     ("google_ai_carbon_api", "gemini-4-carbon"): ("2026-12-01", "official"),
     ("google_ai_neon_api", "gemini-4-neon"): ("2026-11-18", "official"),
@@ -2556,20 +2723,42 @@ DATA_DATE_INHERIT = {
     ("minimax_m_plan_explore_cn_annual", "minimax-m3.1-flash-preview"): ("minimax_m_plan_go_cn", "minimax-m3.1-flash-preview"),
     ("minimax_m_plan_build_cn", "minimax-m3.1-flash-preview"): ("minimax_m_plan_go_cn", "minimax-m3.1-flash-preview"),
     ("minimax_m_plan_build_cn_annual", "minimax-m3.1-flash-preview"): ("minimax_m_plan_go_cn", "minimax-m3.1-flash-preview"),
-    ("minimax_m_plan_go_cn_offpeak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_offpeak", "deepseek-v4.1-flash"),
-    ("minimax_m_plan_go_cn_peak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_peak", "deepseek-v4.1-flash"),
-    ("minimax_m_plan_go_cn_annual_offpeak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_offpeak", "deepseek-v4.1-flash"),
-    ("minimax_m_plan_go_cn_annual_peak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_peak", "deepseek-v4.1-flash"),
-    ("minimax_m_plan_explore_cn_offpeak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_offpeak", "deepseek-v4.1-flash"),
-    ("minimax_m_plan_explore_cn_peak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_peak", "deepseek-v4.1-flash"),
-    ("minimax_m_plan_explore_cn_annual_offpeak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_offpeak", "deepseek-v4.1-flash"),
-    ("minimax_m_plan_explore_cn_annual_peak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_peak", "deepseek-v4.1-flash"),
-    ("minimax_m_plan_build_cn_annual_offpeak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_offpeak", "deepseek-v4.1-flash"),
-    ("minimax_m_plan_build_cn_annual_peak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_peak", "deepseek-v4.1-flash"),
-    ("minimax_m_plan_scale_cn_offpeak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_offpeak", "deepseek-v4.1-flash"),
-    ("minimax_m_plan_scale_cn_peak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_peak", "deepseek-v4.1-flash"),
-    ("minimax_m_plan_scale_cn_annual_offpeak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_offpeak", "deepseek-v4.1-flash"),
-    ("minimax_m_plan_scale_cn_annual_peak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_peak", "deepseek-v4.1-flash"),
+    ("minimax_m_plan_go_cn_offpeak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_annual_offpeak", "deepseek-v4.1-flash"),
+    ("minimax_m_plan_go_cn_peak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_annual_peak", "deepseek-v4.1-flash"),
+    ("minimax_m_plan_go_cn_annual_offpeak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_annual_offpeak", "deepseek-v4.1-flash"),
+    ("minimax_m_plan_go_cn_annual_peak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_annual_peak", "deepseek-v4.1-flash"),
+    ("minimax_m_plan_explore_cn_offpeak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_annual_offpeak", "deepseek-v4.1-flash"),
+    ("minimax_m_plan_explore_cn_peak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_annual_peak", "deepseek-v4.1-flash"),
+    ("minimax_m_plan_explore_cn_annual_offpeak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_annual_offpeak", "deepseek-v4.1-flash"),
+    ("minimax_m_plan_explore_cn_annual_peak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_annual_peak", "deepseek-v4.1-flash"),
+    ("minimax_m_plan_build_cn_offpeak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_annual_offpeak", "deepseek-v4.1-flash"),
+    ("minimax_m_plan_build_cn_peak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_annual_peak", "deepseek-v4.1-flash"),
+    ("minimax_m_plan_scale_cn_offpeak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_annual_offpeak", "deepseek-v4.1-flash"),
+    ("minimax_m_plan_scale_cn_peak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_annual_peak", "deepseek-v4.1-flash"),
+    ("minimax_m_plan_scale_cn_annual_offpeak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_annual_offpeak", "deepseek-v4.1-flash"),
+    ("minimax_m_plan_scale_cn_annual_peak", "deepseek-v4.1-flash"): ("minimax_m_plan_build_cn_annual_peak", "deepseek-v4.1-flash"),
+    ("minimax_m_plan_go_cn_day", "minimax-m4"): ("minimax_m_plan_build_cn_annual_day", "minimax-m4"),
+    ("minimax_m_plan_go_cn_night", "minimax-m4"): ("minimax_m_plan_build_cn_annual_night", "minimax-m4"),
+    ("minimax_m_plan_go_cn_annual_day", "minimax-m4"): ("minimax_m_plan_build_cn_annual_day", "minimax-m4"),
+    ("minimax_m_plan_go_cn_annual_night", "minimax-m4"): ("minimax_m_plan_build_cn_annual_night", "minimax-m4"),
+    ("minimax_m_plan_explore_cn_day", "minimax-m4"): ("minimax_m_plan_build_cn_annual_day", "minimax-m4"),
+    ("minimax_m_plan_explore_cn_night", "minimax-m4"): ("minimax_m_plan_build_cn_annual_night", "minimax-m4"),
+    ("minimax_m_plan_explore_cn_annual_day", "minimax-m4"): ("minimax_m_plan_build_cn_annual_day", "minimax-m4"),
+    ("minimax_m_plan_explore_cn_annual_night", "minimax-m4"): ("minimax_m_plan_build_cn_annual_night", "minimax-m4"),
+    ("minimax_m_plan_build_cn_day", "minimax-m4"): ("minimax_m_plan_build_cn_annual_day", "minimax-m4"),
+    ("minimax_m_plan_build_cn_night", "minimax-m4"): ("minimax_m_plan_build_cn_annual_night", "minimax-m4"),
+    ("minimax_m_plan_scale_cn_day", "minimax-m4"): ("minimax_m_plan_build_cn_annual_day", "minimax-m4"),
+    ("minimax_m_plan_scale_cn_night", "minimax-m4"): ("minimax_m_plan_build_cn_annual_night", "minimax-m4"),
+    ("minimax_m_plan_scale_cn_annual_day", "minimax-m4"): ("minimax_m_plan_build_cn_annual_day", "minimax-m4"),
+    ("minimax_m_plan_scale_cn_annual_night", "minimax-m4"): ("minimax_m_plan_build_cn_annual_night", "minimax-m4"),
+    ("minimax_m_plan_go_cn", "minimax-m3.1-flash"): ("minimax_m_plan_build_cn_annual_day", "minimax-m4"),
+    ("minimax_m_plan_go_cn_annual", "minimax-m3.1-flash"): ("minimax_m_plan_build_cn_annual_day", "minimax-m4"),
+    ("minimax_m_plan_explore_cn", "minimax-m3.1-flash"): ("minimax_m_plan_build_cn_annual_day", "minimax-m4"),
+    ("minimax_m_plan_explore_cn_annual", "minimax-m3.1-flash"): ("minimax_m_plan_build_cn_annual_day", "minimax-m4"),
+    ("minimax_m_plan_build_cn", "minimax-m3.1-flash"): ("minimax_m_plan_build_cn_annual_day", "minimax-m4"),
+    ("minimax_m_plan_build_cn_annual", "minimax-m3.1-flash"): ("minimax_m_plan_build_cn_annual_day", "minimax-m4"),
+    ("minimax_m_plan_scale_cn", "minimax-m3.1-flash"): ("minimax_m_plan_build_cn_annual_day", "minimax-m4"),
+    ("minimax_m_plan_scale_cn_annual", "minimax-m3.1-flash"): ("minimax_m_plan_build_cn_annual_day", "minimax-m4"),
     ("chatgpt_pro_20x", "gpt-5.6-luna"): ("chatgpt_plus", "gpt-5.6-luna"),
     ("chatgpt_pro_10x", "gpt-6.3-astra"): ("chatgpt_plus", "gpt-6.3-astra"),
     ("chatgpt_pro_20x", "gpt-6.3-astra"): ("chatgpt_plus", "gpt-6.3-astra"),
@@ -2593,6 +2782,17 @@ DATA_DATE_INHERIT = {
     ("kimi_pro_cn", "kimi-k2.7-code"): ("kimi_allegretto_cn", "kimi-k2.7-code"),
     ("kimi_max_cn", "kimi-k2.7-code"): ("kimi_allegro_cn", "kimi-k2.7-code"),
     ("kimi_ultra_cn", "kimi-k2.7-code"): ("kimi_allegro_cn", "kimi-k2.7-code"),
+    ("kimi_moderato_cn", "kimi-k3.1-pro"): ("kimi_allegretto_cn", "kimi-k3.1-pro"),
+    ("kimi_allegro_cn", "kimi-k3.1-pro"): ("kimi_allegretto_cn", "kimi-k3.1-pro"),
+    ("kimi_plus_cn", "kimi-k3.1-pro"): ("kimi_moderato_cn", "kimi-k3.1-pro"),
+    ("kimi_pro_cn", "kimi-k3.1-pro"): ("kimi_allegretto_cn", "kimi-k3.1-pro"),
+    ("kimi_max_cn", "kimi-k3.1-pro"): ("kimi_allegro_cn", "kimi-k3.1-pro"),
+    ("kimi_ultra_cn", "kimi-k3.1-pro"): ("kimi_allegro_cn", "kimi-k3.1-pro"),
+    ("kimi_moderato_cn", "kimi-k3.2-flash"): ("kimi_allegretto_cn", "kimi-k3.2-flash"),
+    ("kimi_plus_cn", "kimi-k3.2-flash"): ("kimi_moderato_cn", "kimi-k3.2-flash"),
+    ("kimi_pro_cn", "kimi-k3.2-flash"): ("kimi_allegretto_cn", "kimi-k3.2-flash"),
+    ("kimi_max_cn", "kimi-k3.2-flash"): ("kimi_allegro_cn", "kimi-k3.2-flash"),
+    ("kimi_ultra_cn", "kimi-k3.2-flash"): ("kimi_allegro_cn", "kimi-k3.2-flash"),
     ("aliyun_coding_pro_global", "qwen3.7-plus"): ("aliyun_coding_pro_cn", "qwen3.7-plus"),
     ("devin_max", "gpt-6-astra"): ("devin_max", "gemini-4-carbon"),
     ("devin_max", "claude-opus-5.5"): ("devin_max", "gemini-4-carbon"),
@@ -2670,7 +2870,7 @@ def workload_of(pid: str, billing: str, model: str = "") -> str:
         return "standard"
     if pid.startswith("stepfun_") or (pid, model) == ("google_ai_pro_us", "gemini-3.6-flash"):
         return "lowCache"
-    if pid.startswith("minimax_m_plan_") and model == "deepseek-v4.1-flash":
+    if pid.startswith("minimax_m_plan_") and model in ("deepseek-v4.1-flash", "minimax-m4", "minimax-m3.1-flash"):
         return "standard"
     if pid.startswith("google_") and model == "gemini-4-helium":
         return "geminiHelium"
@@ -2685,7 +2885,7 @@ def workload_of(pid: str, billing: str, model: str = "") -> str:
         return "standard"
     if pid in ("kimi_allegro_cn", "kimi_max_cn", "kimi_ultra_cn") and model == "kimi-k3":
         return "standard"
-    if pid == "kimi_allegretto_cn" and model in ("kimi-k3.1-pro", "kimi-k3.1-pro-highspeed", "kimi-k2.8"):
+    if pid.startswith("kimi_") and model in ("kimi-k3.1-pro", "kimi-k3.1-pro-highspeed", "kimi-k3.2-flash", "kimi-k2.8"):
         return "standard"
     if pid.startswith(("opencode_", "command_code_", "ollama_", "glm_coding_", "mimo_token_", "aliyun_token_", "opendesign_")):
         return "standard"

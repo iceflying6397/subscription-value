@@ -3,6 +3,26 @@
 本地 `AGENTS.md`（不入库）只放 Agent 工作流程；口径与规则见 [`CONVENTIONS.md`](CONVENTIONS.md)；本文件记录每条采用值的取舍（旧值 → 新值 → 依据 → 未采来源）。
 最权威的表述仍在 `scripts/build_adopted.py` 的 `decision_note` 和 `data/research/` 证据文件里；本文件是按时间的索引摘要。改数只能改 `build_adopted.py`，改完在这里同步记一笔。
 
+## 2026-12-29 · 新增 Claude Pro × `claude-opus-5.6` / `claude-sonnet-5.6`（由 5.5 基准 1:1 派生，`low`）及按量 API 基线
+
+- **新增 Claude Pro × `claude-opus-5.6`（30.46 亿/月，`low`，Anthropic 档）与 `claude-sonnet-5.6`（38.26 亿/月，`low`，Anthropic 档）**：依据 `data/research/claude-pro-56-weight-parity-and-anomaly-2026-12-29.json` 同号同日受控 5h 窗对照（Claude Code `v2.1.358`，2026-12-29）及 `goat-sonnet56-savant15-ergo-cache-write-round1-2026-12-22.json`，`5.6` 与 `5.5` 官方三段价与缓存写价完全一致（Opus `$0.2/$4/$20`、5m 写 `$5`；Sonnet `$0.1/$2/$10`、5m 写 `$2.5`），且同号 5h 订阅扣减权重精确 1:1（Opus 5.6 `$14.01–15.42/5h` vs Opus 5.5 `$13.18–15.58/5h`；Sonnet 5.6 `$10.03/5h` vs Sonnet 5.5 `$9.87–10.06/5h`；Sonnet 对 Opus 维持 `~1.5×/USD` 权重，与 2026-12-08 A-B-A 实测吻合），故沿已详尽实测的 Claude Pro `5.5` 基准 1:1 派生（`low`）。该样本第三方日区账号在 `7d` `12%→22%`（`+10pp` 四模型混烧）段呈现异常偏低绝对池（Opus 等效 `~$187/周`、`~$15/5h`）并于当日被封，存在风控限流嫌疑，绝对池值仅留研究观察档不采信，待正常账号复核；Max 5x/20x 暂不跨档派生。
+- **新增按量 API `anthropic_opus56_api`（`Claude Opus 5.6 API`，`$0.419/MTok`，`high`）与 `anthropic_sonnet56_api`（`Claude Sonnet 5.6 API`，`$0.2095/MTok`，`high`）**：`2026-12-22` 发布，维持 5.5 三段价与 5m 缓存写价。数据日期 `2026-12-22 official`。
+
+## 2026-12-29 · 补齐 MiniMax M Plan 的 `minimax-m4`（日/夜）与 `minimax-m3.1-flash` 正式名，并按满周 100pp 实测更新 DeepSeek-Flash CN/Global 锚点
+
+- **新增 MiniMax M Plan CN × `minimax-m4`（4 档 × 月/年付 × 日间 1× / 夜间 0.5× = 16 行，标准档）**：依据已归档的 `data/research/minimax-m-plan-build-cn-global-round1-2026-12-27.json` 中 `MM01`（Build CN 年付，¥4,690/年，等价月费 ¥469）`2026-12-17~12-18` 完整 100pp 纯 `MiniMax-M4` 打空实测（2,996 次调用，19 个 5pp 分箱），第一方 M4 走日间 1×（09:00–23:00 CST）/ 夜间 0.5×（23:00–09:00 CST），无工作日 2× 忙时加价（套夜间 0.5× 后 wCV 从 `0.304` 降至 `0.0854`）。日间基准周池 `¥251.84/周`（月 `¥1,007.36`，月费 `0.537×/周`）÷ 国内 M4 标价混合价 `¥0.516/MTok`（`¥0.30/¥5.00/¥20.00`）得 Build 日间 `19.522 亿` / 夜间 `39.045 亿`（年付 `high` `sample`，月付 `medium`），按官方 Go 1×/Explore 3×/Build 12×/Scale 33× 派生 Go `1.627/3.254 亿`、Explore `4.881/9.761 亿`、Scale `53.687/107.374 亿`（`low`）。
+- **新增 MiniMax M Plan CN × `minimax-m3.1-flash` 正式名（4 档 × 月/年付 = 8 行，标准档，`low`）**：沿用同一 MM01 Build 日间 1× 共享周池（`¥251.84/周`）÷ 国内官方 M3.1 Flash 标价混合价 `¥0.142/MTok`（`¥0.10/¥1.00/¥4.00`，`deepseek-v41-flash-minimax-m-plan-step-plan-2026-12-24.json`）派生：Go `5.912 亿`、Explore `17.735 亿`、Build `70.941 亿`、Scale `195.087 亿`（保守按日间 1× 计，未假设未经单独实测的夜间 0.5×）。既有 `2026-10-01` 的 6 条 `minimax-m3.1-flash-preview` 历史 raw 行保留不动。
+- **升级 MiniMax M Plan CN × `deepseek-v4.1-flash`（16 行，标准档）**：用 `MM01` Build 年付两整周 200pp 纯 DeepSeek-Flash 打空均值 `¥247.2/周`（周1 `¥243.0`、周2 `¥251.4`，`0.527×` 月费，确认无夜间 0.5× 折扣）替代旧 2.3% 样本半价规则锚 `¥234.5/周`（+5.4%）：Build 年付升为 `high`（`2026-12-23~12-26 sample`，闲/忙 `153.540/76.770 亿`），Build 月付 `medium`，Go `12.795/6.398 亿`、Explore `38.385/19.193 亿`、Scale `422.236/211.118 亿`（`low`）。
+- **新增 MiniMax M Plan Build (Global) × `deepseek-v4.1-flash`（闲/忙 2 行，标准档，`high`）**：依据同文件 `MM02` 国际站 Build（`$132/月`）`2026-12-23~12-26` 100pp 满周打空实测（25,980 次 DS 占 99.96%，证实国际站同样执行北京时间工作日 2× 忙时，4 段 wCV `2.56%`），纯 DS 周池 `$69.138/周`（月 `$276.552`，`0.524×` 月费；含 10 次 M4 为 `$70.358/周` 留对照）÷ `$0.00966/MTok` 得闲时 `286.286 亿` / 忙时 `143.143 亿`。
+
+## 2026-12-29 · 补齐 Kimi 各档位 `kimi-k3.1-pro` 与 `kimi-k3.2-flash` 订阅额度行
+
+- **补齐 `kimi-k3.1-pro` 缺失 6 档（v1 Moderato / Allegro + v2 Plus / Pro / Max / Ultra，`medium`，标准档）**：沿用已采 `kimi_allegretto_cn × kimi-k3.1-pro`（`12.74 亿/月`，`high`，`kimi-allegretto-k31-pro-coefficients-round1-2026-11-29.json`）为锚，按官方 v1 Code credits 倍率（`4/20`、`60/20`）与维护者裁定的 v2 规则（`v2 = v1 × 1/2`、`Ultra = 2× Max`，`kimi-v2-plans-round1-2026-10-26.json`）派生：`kimi_moderato_cn` `2.55 亿`、`kimi_allegro_cn` `38.22 亿`（经 `magpie-single-model-weekly-round5-2026-12-22.json` K01 Allegro 5 段纯模型实测交叉验证，每段对照 Allegretto LP 系数均落在 `2.98×–3.00×`）、`kimi_plus_cn` `1.27 亿`、`kimi_pro_cn` `6.37 亿`、`kimi_max_cn` `19.11 亿`、`kimi_ultra_cn` `38.22 亿`。`kimi_andante_cn`（¥49）按官方限制继续不挂 K3+。
+- **新增 `kimi-k3.2-flash` 7 档（v1 Allegretto / Allegro 实测 `high` + 其余 5 档派生 `medium`，标准档）**：
+  - `kimi_allegretto_cn`（`48.52 亿/月`，`high`）：依据 `kimi-allegretto-k32-flash-round1-2026-12-23.json`（PR #341），`2026-12-22` 窗口调整后 5h 窗占月池 `8%`（`月 = 12.5 × 5h`，7 天限额已取消），2 日 26 次受控探针得 5h 系数 `0.0008 / 0.04 / 0.16`（与官方标价 `1:1/50:4` 一致），标准负载下 `48.52 亿/月`（等效 `$93.75/月 = ¥625/月`）。数据日期 `2026-12-22~2026-12-23 sample`。
+  - `kimi_allegro_cn`（`116.46 亿/月`，`high`）：依据 `kimi-allegro-k32-flash-round1-2026-12-27.json`（PR #352），K01 Allegro 7 段干净月池合计 `105.41pp`（`34,808` 次调用）得 `$224.70/月`（`116.31 亿`，`wCV=0.88%`），reset 后连续 `84.22pp` 得 `$225.01/月`（`¥1,500.06/月`，`116.46 亿`，`wCV=0.55%`），取整基准 `$225/月`（`¥1,500/月`）÷ `$0.01932/MTok` = `116.46 亿/月`，精确为 Allegretto 的 **`2.40×`**（非 `k3.1-pro` 的 `3.00×`）。数据日期 `2026-12-23~2026-12-26 sample`。
+  - 其余 5 档按官方倍率与 v2 规则派生：`kimi_moderato_cn` `9.70 亿`、`kimi_plus_cn` `4.85 亿`、`kimi_pro_cn` `24.26 亿`、`kimi_max_cn` `58.23 亿`（继承 Allegro 实测 `116.46 × 1/2`）、`kimi_ultra_cn` `116.46 亿`（`2× Max`）。
+
 ## 2026-12-28 · 补齐 Kimi / MiniMax 4 个按量 API 基线行
 
 - **新增按量 API `kimi_k31_pro_api`（`Kimi K3.1 Pro API`，`high`）**：复用 `KIMI_K31_PRO_LIST` / OpenCode Go 已采三段标价 `$0.20/$2.00/$10.00` per MTok（cache write `$2/MTok` 不进标准负载）。证据：`data/research/opencode-go-kimi-k31-pro-round1-2026-10-24.json`、`data/research/opencode-go-kimi-k31-pro-limit-round2-2026-11-25.json`。数据日期 `2026-10-24 official`。
