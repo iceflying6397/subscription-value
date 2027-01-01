@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "https://github.com/FeiZhuLulu/real-api-pricing.git",
   "ref": "refs/heads/main",
-  "commit": "9558b2d5059eb4b6cfed88f1bec4ea7f9b947639",
+  "commit": "34940c553279c44061255efadd5c2e70ff21ec3c",
   "managedFiles": [
     ".gitignore",
     "BUILD.md",
@@ -407,6 +407,7 @@
     "data/research/list-prices-dec2026-round1-2026-12-02.json",
     "data/research/list-prices-deepseek-v41-round1-2026-09-09.json",
     "data/research/list-prices-deepseek-v41-round2-2026-09-10.json",
+    "data/research/list-prices-gpt6-legacy-2026-12-30.json",
     "data/research/list-prices-gpt63-astra-2026-12-27.json",
     "data/research/list-prices-mimo-v26-grok47-round1-2026-09-22.json",
     "data/research/list-prices-nov2026-round1-2026-11-21.json",
